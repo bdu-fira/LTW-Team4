@@ -1,0 +1,96 @@
+{
+  "ram": [
+    "4GB",
+    "6GB",
+    "8GB",
+    "12GB",
+    "16GB",
+    "32GB",
+    "64GB"
+  ],
+  "storage": [
+    "64GB",
+    "128GB",
+    "256GB",
+    "512GB",
+    "1TB",
+    "2TB",
+    "5TB"
+  ],
+  "cpu": [
+    "Intel Core i3",
+    "Intel Core i5",
+    "Intel Core i7",
+    "Intel Core i9",
+    "Apple M1",
+    "Apple M2",
+    "Apple M3",
+    "AMD Ryzen 5",
+    "AMD Ryzen 7",
+    "Snapdragon 8 Gen 2",
+    "Snapdragon 8 Gen 3"
+  ],
+  "gpu": [
+    "NVIDIA RTX 3050",
+    "NVIDIA RTX 4050",
+    "NVIDIA RTX 4060",
+    "AMD Radeon",
+    "Apple GPU",
+    "Onboard"
+  ],
+  "needs": [
+    {
+      "id": "gaming",
+      "icon": "🎮",
+      "label": "Gaming",
+      "desc": "RAM ≥ 8GB, hiệu năng cao"
+    },
+    {
+      "id": "photo",
+      "icon": "📸",
+      "label": "Chụp ảnh",
+      "desc": "Camera chuyên nghiệp"
+    },
+    {
+      "id": "student",
+      "icon": "🎓",
+      "label": "Học sinh / SV",
+      "desc": "Ưu đãi sinh viên đặc biệt"
+    },
+    {
+      "id": "work",
+      "icon": "💼",
+      "label": "Văn phòng",
+      "desc": "Năng suất, màn lớn, pin bền"
+    },
+    {
+      "id": "travel",
+      "icon": "✈️",
+      "label": "Du lịch / Phượt",
+      "desc": "Nhỏ gọn, pin trâu, bền bỉ"
+    },
+    {
+      "id": "creator",
+      "icon": "🎬",
+      "label": "Sáng tạo",
+      "desc": "Màn chuẩn màu, video 4K"
+    }
+  ],
+  "features": [
+    {
+      "id": "bigbat",
+      "icon": "🔋",
+      "label": "Pin ≥ 5000mAh"
+    },
+    {
+      "id": "sale",
+      "icon": "🔥",
+      "label": "Đang giảm giá"
+    },
+    {
+      "id": "instock",
+      "icon": "✅",
+      "label": "Còn hàng"
+    }
+  ]
+}

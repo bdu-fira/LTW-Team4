@@ -1,0 +1,110 @@
+{
+  "brands": [
+    {
+      "id": 1,
+      "name": "apple"
+    },
+    {
+      "id": 2,
+      "name": "SAMSUNG"
+    },
+    {
+      "id": 3,
+      "name": "XIAOMI"
+    },
+    {
+      "id": 4,
+      "name": "OPPO"
+    },
+    {
+      "id": 5,
+      "name": "VIVO"
+    },
+    {
+      "id": 6,
+      "name": "realme"
+    },
+    {
+      "id": 7,
+      "name": "nothing"
+    },
+    {
+      "id": 8,
+      "name": "HONOR"
+    },
+    {
+      "id": 9,
+      "name": "ACER"
+    },
+    {
+      "id": 10,
+      "name": "ASUS"
+    },
+    {
+      "id": 11,
+      "name": "DELL"
+    },
+    {
+      "id": 12,
+      "name": "LENOVO"
+    },
+    {
+      "id": 13,
+      "name": "HP"
+    },
+    {
+      "id": 14,
+      "name": "MSI"
+    },
+    {
+      "id": 15,
+      "name": "GOPRO"
+    },
+    {
+      "id": 16,
+      "name": "INSTA360"
+    },
+    {
+      "id": 17,
+      "name": "dji"
+    },
+    {
+      "id": 18,
+      "name": "insta360"
+    }
+  ],
+  "cats": [
+    {
+      "id": 1,
+      "name": "DIEN THOAI"
+    },
+    {
+      "id": 2,
+      "name": "LAPTOP"
+    },
+    {
+      "id": 3,
+      "name": "CAMERA"
+    },
+    {
+      "id": 4,
+      "name": "PHU KIEN"
+    },
+    {
+      "id": 5,
+      "name": "tai nghe"
+    },
+    {
+      "id": 6,
+      "name": "tablet"
+    },
+    {
+      "id": 7,
+      "name": "dong ho tm"
+    },
+    {
+      "id": 8,
+      "name": "pc man hinh"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "status": "confirmed",
+    "user_id": 4
+  },
+  {
+    "id": 2,
+    "status": "confirmed",
+    "user_id": 4
+  },
+  {
+    "id": 3,
+    "status": "shipping",
+    "user_id": 4
+  },
+  {
+    "id": 4,
+    "status": "shipping",
+    "user_id": 4
+  },
+  {
+    "id": 5,
+    "status": "cancelled",
+    "user_id": 4
+  },
+  {
+    "id": 6,
+    "status": "shipping",
+    "user_id": 10
+  }
+]
