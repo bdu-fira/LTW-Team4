@@ -341,15 +341,40 @@ body {
 }
 
 /* ══════════════════════════════════════
-   RESPONSIVE
+   RESPONSIVE — Desktop → Laptop → Tablet → Mobile
+   Breakpoints: 1280 / 1024 / 900 / 768 / 640 / 480 / 360
    ══════════════════════════════════════ */
+
+/* ─── Large Laptop (≤1280px) ─── */
+@media (max-width: 1280px) {
+  .container {
+    padding: 0 16px;
+  }
+}
+
+/* ─── Small Laptop / Large Tablet (≤1024px) ─── */
 @media (max-width: 1024px) {
   .grid-products {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 12px;
   }
+
+  /* ProductDetail: stack main grid */
+  .pd-grid {
+    grid-template-columns: 1fr !important;
+    gap: 22px !important;
+  }
+  .pd-panel {
+    position: static !important;
+  }
+
+  /* Footer: fewer columns */
+  footer .container > div:first-child {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
+/* ─── Tablet / iPad (≤900px) ─── */
 @media (max-width: 900px) {
   .hide-tablet {
     display: none !important;
@@ -357,8 +382,52 @@ body {
   .nav-icon-label {
     display: none !important;
   }
+
+  /* Navbar compact */
+  nav .container {
+    gap: 6px !important;
+  }
+
+  /* ProductDetail gallery: horizontal thumbs */
+  .pd-thumbs-v {
+    flex-direction: row !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+  }
+  .pd-thumbs-v::-webkit-scrollbar { display: none; }
+  .pd-gallery {
+    flex-direction: column !important;
+  }
+  .pd-thumb-v {
+    width: 64px !important;
+    height: 64px !important;
+  }
+
+  /* Commit grid: 2 cols */
+  .pd-commit-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Trust badges: 1 row scrollable */
+  .pd-trust {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  /* Filter toolbar: scroll on tablet */
+  .ft-filters-row {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+  }
+
+  /* Home sections */
+  .home-commitment-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
+/* ─── Small Tablet / Large Phone (≤768px) ─── */
 @media (max-width: 768px) {
   .container {
     padding: 0 12px;
@@ -366,34 +435,310 @@ body {
   .hide-mobile {
     display: none !important;
   }
+
+  /* Product grid: 2 columns */
   .grid-products {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
   }
-  /* Stack flex layouts that use flex-wrap */
+
+  /* Stack flex layouts */
   .flex-responsive {
     flex-direction: column !important;
   }
-  /* Toast smaller on mobile */
+
+  /* Toast: mobile-friendly */
   .toast {
     font-size: 13px;
-    padding: 10px 18px;
-    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    max-width: calc(100vw - 24px);
     white-space: normal;
     text-align: center;
+    top: 68px;
+    border-radius: 12px;
   }
-  /* Buttons full-width on mobile */
+
+  /* Buttons */
   .btn-primary, .btn-outline {
     font-size: 14px;
   }
+
+  /* ProductDetail */
+  .pd {
+    padding: 16px 12px 60px !important;
+  }
+  .pd-bc {
+    font-size: 11px !important;
+    margin-bottom: 16px !important;
+  }
+  .pd-panel-inner {
+    padding: 20px 14px !important;
+  }
+  .pd-price-main {
+    font-size: 28px !important;
+  }
+  .pd-img-main {
+    border-radius: 16px !important;
+  }
+  .pd-tabs {
+    border-radius: 12px !important;
+    padding: 3px !important;
+  }
+  .pd-tab {
+    padding: 8px 14px !important;
+    font-size: 12px !important;
+  }
+  .pd-spec-k {
+    width: 130px !important;
+    font-size: 11px !important;
+  }
+  .pd-spec-v {
+    font-size: 13px !important;
+  }
+  .pd-commit-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .pd-img-nav.prev {
+    left: 4px !important;
+  }
+  .pd-img-nav.next {
+    right: 4px !important;
+  }
+
+  /* Navbar height */
+  nav .container {
+    height: 54px !important;
+  }
+
+  /* Footer: stack columns */
+  footer .container > div:first-child {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
+  /* Home page sections */
+  .home-hero-text h1 {
+    font-size: 28px !important;
+  }
+
+  /* Category page */
+  .category-page h1 {
+    font-size: 18px !important;
+  }
+
+  /* Cart: stack layout */
+  .cart-layout {
+    flex-direction: column !important;
+  }
+
+  /* Search overlay */
+  .search-overlay-content {
+    max-width: 100% !important;
+    margin: 0 8px !important;
+    border-radius: 14px !important;
+  }
+
+  /* User profile: stack sidebar */
+  .profile-layout {
+    flex-direction: column !important;
+  }
+  .profile-sidebar {
+    position: static !important;
+    width: 100% !important;
+  }
+
+  /* Login modal: full width on mobile */
+  .login-modal-card {
+    max-width: calc(100vw - 24px) !important;
+    padding: 20px !important;
+    border-radius: 18px !important;
+  }
 }
 
-@media (max-width: 480px) {
+/* ─── Phone (≤640px) ─── */
+@media (max-width: 640px) {
+  .container {
+    padding: 0 10px;
+  }
+
   .grid-products {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
+
+  /* Product card: compact */
+  .pc-card {
+    border-radius: 14px !important;
+  }
+
+  /* ProductDetail: extra compact */
+  .pd {
+    padding: 12px 10px 50px !important;
+  }
+  .pd-panel {
+    border-radius: 18px !important;
+  }
+  .pd-price-main {
+    font-size: 26px !important;
+  }
+  .pd-trust {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+  .pd-trust-item {
+    flex-direction: row !important;
+    padding: 10px 14px !important;
+    text-align: left !important;
+  }
+  .pd-promo {
+    padding: 12px !important;
+  }
+
+  /* CTA buttons: stack */
+  .pd-cta-cart, .pd-cta-buy {
+    font-size: 13px !important;
+    padding: 13px !important;
+    border-radius: 12px !important;
+  }
+
+  /* Tabs scrollable */
+  .pd-tabs {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+
+  /* Checkout: compact */
+  .checkout-form {
+    padding: 16px 12px !important;
+  }
+
+  /* Payment: compact */
+  .payment-card {
+    padding: 16px 12px !important;
+  }
+
+  /* Warranty page */
+  .warranty-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Navbar logo text */
+  nav .container {
+    gap: 4px !important;
+  }
+
+  /* Footer spacing */
+  footer {
+    padding: 32px 12px 20px !important;
+  }
+
+  /* Home: brands scroll */
+  .home-brands-scroll {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+  }
+}
+
+/* ─── Small Phone (≤480px) ─── */
+@media (max-width: 480px) {
+  .grid-products {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
   .container {
-    padding: 0 10px;
+    padding: 0 8px;
+  }
+
+  /* Product card image smaller */
+  .pc-card .pc-img-wrap {
+    height: 140px !important;
+  }
+
+  /* Specs table compact */
+  .pd-spec {
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 10px 14px !important;
+  }
+  .pd-spec-k {
+    width: 100% !important;
+  }
+
+  /* Breadcrumb: truncate */
+  .pd-bc {
+    font-size: 10px !important;
+  }
+  .pd-bc span {
+    max-width: 100px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* Category filter strip */
+  .ft-bar {
+    gap: 6px !important;
+  }
+
+  /* Home section headers */
+  .section-header h2 {
+    font-size: 18px !important;
+  }
+}
+
+/* ─── Very Small Phone (≤360px) ─── */
+@media (max-width: 360px) {
+  .container {
+    padding: 0 6px;
+  }
+  .grid-products {
+    gap: 4px;
+  }
+  nav .container {
+    height: 48px !important;
+  }
+  .toast {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .pd-price-main {
+    font-size: 22px !important;
+  }
+}
+
+/* ══════════════════════════════════════
+   TOUCH-FRIENDLY IMPROVEMENTS
+   ══════════════════════════════════════ */
+@media (hover: none) and (pointer: coarse) {
+  /* Larger tap targets on touch devices */
+  .pd-chip {
+    min-height: 44px !important;
+  }
+  .pd-qty-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  .pd-tab {
+    min-height: 40px !important;
+  }
+  /* Disable hover effects on mobile (prevents sticky hover) */
+  .pc-card:hover {
+    transform: none !important;
+  }
+  .hover-lift:hover {
+    transform: none !important;
+  }
+}
+
+/* ══════════════════════════════════════
+   SAFE AREA (notch phones / bottom bar)
+   ══════════════════════════════════════ */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  footer {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+  .pd-cta-bar-fixed {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
   }
 }

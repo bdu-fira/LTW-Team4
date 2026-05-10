@@ -40,7 +40,11 @@ export default function CategoryPage() {
     let r = [...products];
 
     // Brand
-    if (selectedBrand)    r = r.filter(p => p.brand === selectedBrand);
+    if (selectedBrand) {
+      const brandObj = brands.find(b => String(b.id) === String(selectedBrand));
+      const targetName = brandObj ? brandObj.name.toLowerCase() : String(selectedBrand).toLowerCase();
+      r = r.filter(p => p.brand.toLowerCase() === targetName || p.brand.toLowerCase().includes(targetName));
+    }
 
     // Category
     if (filters.category) r = r.filter(p => p.category === filters.category);

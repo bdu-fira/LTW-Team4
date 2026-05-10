@@ -443,6 +443,8 @@ export const supportApi = {
 export const userApi = {
   updateProfile: async (data: { name?: string; phone?: string; email?: string; dob?: string; avatar?: string; addresses?: any[] }) =>
     request('/users/profile', { method: 'PUT', body: JSON.stringify(data) }),
+  changePassword: async (currentPassword: string, newPassword: string) =>
+    request('/users/change-password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword }) }),
   getAll: async () => request('/users'),
   toggleStatus: async (id: number) =>
     request(`/users/${id}/toggle`, { method: 'PUT' }),

@@ -8,7 +8,7 @@ import {
 import { useApp } from '../App';
 import { formatPrice, type Order } from '../types';
 import { CheckoutSteps } from './Checkout';
-import { orderApi, voucherApi, authApi } from '../components/api';
+import { orderApi, voucherApi, authApi, getCurrentBaseUrl, getBaseUrl } from '../components/api';
 
 /* ═══════════════════════════════════════════════════
    ⚙️  CẤU HÌNH TÀI KHOẢN NGÂN HÀNG CỬA HÀNG
@@ -41,6 +41,17 @@ const STORE_BANKS = [
   },
 ];
 
+const CUSTOM_ICONS = {
+  visa: <svg viewBox="0 0 32 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="pay-icon-visa" style={{flexShrink: 0, borderRadius: 3, border: '1px solid rgba(0,0,0,0.05)'}}><rect width="32" height="20" rx="3" fill="#1434CB"/><path d="M12.5 13.8L14.3 4.2h3l-1.8 9.6h-3zm14.5-9.4c-.6-.2-1.6-.4-2.8-.4-3 0-5.1 1.6-5.1 3.9 0 1.7 1.6 2.6 2.8 3.2 1.2.6 1.6 1 1.6 1.5 0 .8-1 1.2-1.9 1.2-1.3 0-2.1-.2-3.1-.6l-.4-.2-.4 2.8c.8.4 2.2.7 3.7.7 3.3 0 5.3-1.6 5.3-4.1 0-1.3-.8-2.3-2.6-3.2-1.1-.6-1.8-1-1.8-1.5 0-.5.6-1 1.8-1 .9 0 1.6.2 2.2.5l.3.2.4-2.6zm-17.6 7.4l-1.6-6.6c-.1-.5-.5-.8-1-.9L2.2 4.1 2 4.8c1.3.3 2.7.7 3.2 1.1l2.7 7.9h3.2zm10.7-7.4h-2.5c-.5 0-.9.3-1.1.7l-3.2 7.8h3.2l.6-1.7h3.9l.4 1.7h2.8l-4.1-8.5zm-2.4 5.2l1-2.7 1.1 2.7h-2.1z" fill="#fff"/></svg>,
+  mastercard: <svg viewBox="0 0 32 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="pay-icon-mc" style={{flexShrink: 0}}><circle cx="10" cy="10" r="10" fill="#EB001B"/><circle cx="22" cy="10" r="10" fill="#F79E1B"/><path d="M16 18a9.9 9.9 0 000-16 9.9 9.9 0 000 16z" fill="#FF5F00"/></svg>,
+  cod: <svg viewBox="0 0 32 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="pay-icon-cod" style={{flexShrink: 0, borderRadius: 3, border: '1px solid #d97706'}}><rect width="32" height="20" rx="3" fill="#F59E0B"/><path d="M16 4C10.5 4 6 8.5 6 10s4.5 6 10 6 10-4.5 10-6-4.5-6-10-6zm0 10c-4.4 0-8-3.6-8-4s3.6-4 8-4 8 3.6 8 4-3.6 4-8 4zm0-6.5c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z" fill="#fff"/></svg>,
+  vietqr: <svg viewBox="0 0 46 22" fill="none" xmlns="http://www.w3.org/2000/svg" className="pay-icon-vietqr" style={{flexShrink: 0}}><rect width="46" height="22" rx="4" fill="#fff" stroke="#d1d5db" strokeWidth="1.5"/><text x="4" y="15" fill="#111" fontFamily="sans-serif" fontWeight="900" fontStyle="italic" fontSize="11">Viet</text><text x="25" y="15" fill="#E21836" fontFamily="sans-serif" fontWeight="900" fontStyle="italic" fontSize="11">QR</text></svg>,
+  installment: <div className="pay-icon-installment" style={{background: '#10B981', color: '#fff', fontSize: 13, fontWeight: 900, borderRadius: 4, padding: '3px 8px', flexShrink: 0, border: '1px solid #059669', boxShadow: '0 2px 6px rgba(16,185,129,0.2)'}}>0% LÃI</div>,
+  successCheck: <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width: 80, height: 80, filter: 'drop-shadow(0 8px 16px rgba(16,185,129,0.3))'}}><circle cx="32" cy="32" r="32" fill="#10B981"/><path d="M20 32l8 8 16-16" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  sparkles: <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width: 24, height: 24, filter: 'drop-shadow(0 4px 8px rgba(245,158,11,0.3))'}}><path d="M12 0l2.3 8.3c.4 1.4 1.5 2.5 2.9 2.9L24 12l-6.8 1.9c-1.4.4-2.5 1.5-2.9 2.9L12 24l-2.3-8.3c-.4-1.4-1.5-2.5-2.9-2.9L0 12l6.8-1.9c1.4-.4 2.5-1.5 2.9-2.9L12 0z" fill="url(#paint0_linear)"/><defs><linearGradient id="paint0_linear" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stopColor="#F59E0B"/><stop offset="1" stopColor="#FCD34D"/></linearGradient></defs></svg>,
+  sparklesLarge: <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width: 48, height: 48, filter: 'drop-shadow(0 8px 16px rgba(245,158,11,0.4))'}}><path d="M12 0l2.3 8.3c.4 1.4 1.5 2.5 2.9 2.9L24 12l-6.8 1.9c-1.4.4-2.5 1.5-2.9 2.9L12 24l-2.3-8.3c-.4-1.4-1.5-2.5-2.9-2.9L0 12l6.8-1.9c1.4-.4 2.5-1.5 2.9-2.9L12 0z" fill="url(#paint0_linear)"/><defs><linearGradient id="paint0_linear" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stopColor="#F59E0B"/><stop offset="1" stopColor="#FCD34D"/></linearGradient></defs></svg>,
+  truck: <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width: 20, height: 20}}><path d="M2 17h2v.5a2.5 2.5 0 105 0v-.5h6v.5a2.5 2.5 0 105 0v-.5h2v-4.5h-4l-3-4H2v9zm6.5 2a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm9 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" fill="#10B981"/><path d="M14 8h3l3 4v.5h-6V8z" fill="#34D399"/></svg>,
+};
 
 /* ─── Copy to clipboard helper ─── */
 function CopyBtn({ text }: { text: string }) {
@@ -128,8 +139,35 @@ export default function Payment() {
 
   const finalTotal = Math.max(0, cartTotal - discount);
   const orderId = useRef(`${Date.now().toString().slice(-8)}`);
+  const autoConfirmedRef = useRef(false); // Chống gọi handleConfirm nhiều lần từ polling
 
-  // Countdown for transfer confirmation
+  // Lắng nghe thanh toán SePay
+  useEffect(() => {
+    let interval: any;
+    if (method === 'transfer' && !isProcessing && !orderPlaced && !autoConfirmedRef.current) {
+      const ref = `HKL ${orderId.current}`;
+      interval = setInterval(async () => {
+        if (autoConfirmedRef.current) { clearInterval(interval); return; }
+        try {
+          const base = await getBaseUrl();
+          const url = `${base}/orders/check-payment/${encodeURIComponent(ref)}`;
+          console.log('[SePay Poll]', url);
+          const res = await fetch(url, { headers: { 'ngrok-skip-browser-warning': 'true' } });
+          const data = await res.json();
+          console.log('[SePay Poll result]', data);
+          if (data && data.paid && !autoConfirmedRef.current) {
+            autoConfirmedRef.current = true; // Đánh dấu đã xác nhận, không gọi lại nữa
+            clearInterval(interval);
+            handleConfirm(); // Tự động gọi đặt hàng
+          }
+        } catch (e) {
+          console.warn('[SePay Poll error]', e);
+        }
+      }, 3000);
+    }
+    return () => clearInterval(interval);
+  }, [method, isProcessing, finalTotal, orderPlaced]);
+
   useEffect(() => {
     if (!confirmingTransfer) return;
     setCountDown(5);
@@ -166,12 +204,14 @@ export default function Payment() {
     const info = infoStr ? JSON.parse(infoStr) : {};
     const fullAddress = `${info.address || ''}, ${info.province || ''}`.trim();
 
-    const orderData = {
+    const orderData: any = {
       user_id: user.id || 1,
       shipping_address: fullAddress || 'Chưa cung cấp',
       note: info.note || '',
       payment_method: method,
-      items: cart
+      items: cart,
+      // Nếu thanh toán chuyển khoản đã được SePay xác nhận → báo backend set status = processing luôn
+      sepay_confirmed: method === 'transfer' && autoConfirmedRef.current,
     };
 
     const { data, error } = await orderApi.create(orderData);
@@ -201,7 +241,7 @@ export default function Payment() {
       date: new Date().toLocaleDateString('vi-VN'),
       items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price, image: i.image })),
       total: finalTotal, 
-      status: 'pending', 
+      status: ((method === 'transfer' && autoConfirmedRef.current) ? 'processing' : 'pending') as Order['status'], 
       payment: paymentLabel,
     };
     
@@ -225,11 +265,6 @@ export default function Payment() {
     if (method === 'cod') {
       await placeOrder('Thanh toán khi nhận hàng (COD)');
     } else if (method === 'transfer') {
-      if (!confirmingTransfer) {
-        setConfirmingTransfer(true);
-        setIsProcessing(false);
-        return;
-      }
       await placeOrder(`Chuyển khoản qua ${STORE_BANKS[selBank].bankName}`);
     } else if (method === 'card') {
       if (!card.number || !card.name || !card.exp || !card.cvv) {
@@ -244,22 +279,19 @@ export default function Payment() {
     setIsProcessing(false);
   };
 
-  if (cart.length === 0 && !orderPlaced) { navigate('/cart'); return null; }
+  if (cart.length === 0 && !orderPlaced && !isProcessing) { navigate('/cart'); return null; }
 
   /* ── SUCCESS SCREEN ── */
   if (orderPlaced) {
     const isTransfer = method === 'transfer';
     return (
       <div style={{ maxWidth: 520, margin: '0 auto', padding: '60px 16px', textAlign: 'center' }}>
-        <div className="animate-scaleIn" style={{
-          width: 80, height: 80, borderRadius: 40, margin: '0 auto 20px',
-          background: 'linear-gradient(135deg, #10b981, #059669)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 8px 32px rgba(16,185,129,.35)',
-        }}>
-          <CheckCircle size={40} color="#fff" />
+        <div className="animate-scaleIn" style={{ margin: '0 auto 20px', display: 'flex', justifyContent: 'center' }}>
+          {CUSTOM_ICONS.successCheck}
         </div>
-        <h2 style={{ fontSize: 22, fontWeight: 900, marginBottom: 8 }}>Đặt hàng thành công! 🎉</h2>
+        <h2 style={{ fontSize: 22, fontWeight: 900, marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          Đặt hàng thành công! 🎉
+        </h2>
         <div style={{ background: 'var(--card2)', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 18px', margin: '16px 0', textAlign: 'left' }}>
           <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 4 }}>Mã đơn hàng</div>
           <div style={{ fontWeight: 900, fontSize: 18, color: 'var(--primary)', letterSpacing: 1 }}>{placedOrderId}</div>
@@ -273,7 +305,9 @@ export default function Payment() {
             padding: '14px 18px', marginBottom: 12, textAlign: 'left',
             display: 'flex', alignItems: 'center', gap: 14,
           }}>
-            <div style={{ fontSize: 36 }}>⭐</div>
+            <div>
+              {CUSTOM_ICONS.sparklesLarge}
+            </div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 800, color: '#d97706', marginBottom: 3 }}>Bạn vừa tích được điểm thưởng!</div>
               <div style={{ fontSize: 22, fontWeight: 900, color: '#f59e0b', lineHeight: 1 }}>+{earnedPoints.toLocaleString('vi-VN')} điểm</div>
@@ -283,13 +317,13 @@ export default function Payment() {
         )}
 
         {isTransfer && (
-          <div style={{ background: 'rgba(59,130,246,.08)', border: '1px solid rgba(59,130,246,.2)', borderRadius: 14, padding: '14px 18px', marginBottom: 20, textAlign: 'left' }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: '#2563eb', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Clock size={14} /> Chờ xác nhận thanh toán
+          <div style={{ background: 'rgba(16,185,129,.08)', border: '1px solid rgba(16,185,129,.25)', borderRadius: 14, padding: '14px 18px', marginBottom: 20, textAlign: 'left' }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: '#10b981', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <CheckCircle size={14} /> Đã nhận thanh toán thành công
             </div>
             <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.7 }}>
-              Đơn hàng sẽ được xử lý sau khi HKL Store xác nhận đã nhận tiền.<br />
-              Thường trong vòng <b>5–30 phút</b> trong giờ hành chính.
+              Hệ thống HKL Store đã xác nhận nhận được tiền chuyển khoản của bạn.<br />
+              Đơn hàng đang được <b>chuẩn bị giao</b> ngay bây giờ.
             </div>
           </div>
         )}
@@ -338,25 +372,35 @@ export default function Payment() {
             <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 14 }}>Chọn phương thức</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {([
-                { id: 'cod', icon: <Banknote size={18} />, label: 'Thanh toán khi nhận hàng', sub: 'COD — Trả tiền mặt hoặc thẻ khi giao', color: '#f59e0b' },
-                { id: 'transfer', icon: <QrCode size={18} />, label: 'Chuyển khoản / QR Code', sub: 'VietQR — Tất cả ngân hàng Việt Nam', color: '#2563eb' },
-                { id: 'card', icon: <CreditCard size={18} />, label: 'Thẻ tín dụng / ghi nợ', sub: 'Visa, Mastercard, JCB, UnionPay', color: '#7c3aed' },
-                { id: 'installment', icon: <CalendarClock size={18} />, label: 'Trả góp 0% lãi suất', sub: 'Qua thẻ tín dụng — 3, 6, 12, 24 tháng', color: '#10b981' },
+                { id: 'cod', label: 'Thanh toán khi nhận hàng', sub: 'COD — Trả tiền mặt hoặc thẻ khi giao', color: '#f59e0b' },
+                { id: 'transfer', label: 'Chuyển khoản / QR Code', sub: 'VietQR — Tất cả ngân hàng Việt Nam', color: '#2563eb' },
+                { id: 'card', label: 'Thẻ tín dụng / ghi nợ', sub: 'Visa, Mastercard, JCB, UnionPay', color: '#7c3aed' },
+                { id: 'installment', label: 'Trả góp 0% lãi suất', sub: 'Qua thẻ tín dụng — 3, 6, 12, 24 tháng', color: '#10b981' },
               ] as const).map(m => {
                 const on = method === m.id;
                 return (
-                  <div key={m.id} onClick={() => { setMethod(m.id); setConfirmingTransfer(false); }} style={{
-                    display: 'flex', alignItems: 'center', gap: 14, padding: '13px 16px',
-                    borderRadius: 13, cursor: 'pointer', transition: 'all .18s',
-                    background: on ? `${m.color}0f` : 'var(--card2)',
+                  <div key={m.id} className="pay-method-card" onClick={() => { setMethod(m.id); setConfirmingTransfer(false); }} style={{
+                    display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px',
+                    borderRadius: 14, cursor: 'pointer', transition: 'all .2s cubic-bezier(0.4, 0, 0.2, 1)',
+                    background: on ? `${m.color}0a` : 'var(--card)',
                     border: `2px solid ${on ? m.color : 'var(--border)'}`,
+                    boxShadow: on ? `0 4px 20px ${m.color}15` : 'none',
                   }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 12, flexShrink: 0, background: on ? m.color : 'var(--card)', color: on ? '#fff' : 'var(--text3)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .18s' }}>
-                      {m.icon}
+                    <div className="pay-method-icon" style={{
+                      width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+                      background: `${m.color}12`,
+                      border: `1px solid ${m.color}25`,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      transition: 'all .2s',
+                    }}>
+                      {m.id === 'cod' && CUSTOM_ICONS.cod}
+                      {m.id === 'transfer' && CUSTOM_ICONS.vietqr}
+                      {m.id === 'card' && <div style={{display: 'flex', gap: 2, alignItems: 'center'}}>{CUSTOM_ICONS.visa}{CUSTOM_ICONS.mastercard}</div>}
+                      {m.id === 'installment' && <span style={{fontSize: 11, fontWeight: 900, color: m.color}}>0%</span>}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 14, color: on ? m.color : 'var(--text)' }}>{m.label}</div>
-                      <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2 }}>{m.sub}</div>
+                      <div className="pay-method-label" style={{ fontWeight: 700, fontSize: 14, color: on ? m.color : 'var(--text)' }}>{m.label}</div>
+                      <div className="pay-method-sub" style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2 }}>{m.sub}</div>
                     </div>
                     <div style={{ width: 20, height: 20, borderRadius: '50%', border: `2.5px solid ${on ? m.color : 'var(--border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all .18s' }}>
                       {on && <div style={{ width: 10, height: 10, borderRadius: '50%', background: m.color }} />}
@@ -503,35 +547,7 @@ export default function Payment() {
                   </div>
                 )}
 
-                {/* Confirm transfer */}
-                {!confirmingTransfer ? (
-                  <button onClick={() => setConfirmingTransfer(true)} style={{
-                    width: '100%', marginTop: 20, padding: '13px', borderRadius: 12,
-                    background: '#2563eb', border: 'none', color: '#fff', fontWeight: 800,
-                    fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    boxShadow: '0 6px 20px rgba(37,99,235,.3)', transition: 'all .2s',
-                  }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.filter = 'brightness(.9)'; }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.filter = 'none'; }}
-                  ><CheckCircle size={16} /> Tôi đã chuyển khoản xong</button>
-                ) : (
-                  <div style={{ marginTop: 20, background: 'rgba(37,99,235,.08)', border: '1.5px solid rgba(37,99,235,.25)', borderRadius: 14, padding: '16px 18px' }}>
-                    <div style={{ fontWeight: 800, fontSize: 14, color: '#2563eb', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 7 }}>
-                      <Clock size={15} /> Xác nhận đặt hàng
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 14, lineHeight: 1.6 }}>
-                      Sau khi bấm xác nhận, đơn hàng sẽ ở trạng thái <b>Chờ xác nhận thanh toán</b>. HKL Store sẽ liên hệ lại trong vòng 30 phút.
-                    </div>
-                    <button onClick={handleConfirm} style={{
-                      width: '100%', padding: '12px', borderRadius: 10,
-                      background: '#2563eb', border: 'none', color: '#fff', fontWeight: 800,
-                      fontSize: 14, cursor: countDown > 0 ? 'not-allowed' : 'pointer', opacity: countDown > 0 ? .6 : 1,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    }} disabled={countDown > 0}>
-                      {countDown > 0 ? `Chờ ${countDown}s...` : '✓ Xác nhận đã chuyển khoản'}
-                    </button>
-                  </div>
-                )}
+
               </div>
             </div>
           )}
@@ -676,7 +692,9 @@ export default function Payment() {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                 <span style={{ color: 'var(--text2)' }}>Phí vận chuyển</span>
-                <span style={{ color: 'var(--green)', fontWeight: 700 }}>Miễn phí 🚚</span>
+                <span style={{ color: 'var(--green)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  Miễn phí {CUSTOM_ICONS.truck}
+                </span>
               </div>
               {discount > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--green)' }}>
@@ -690,29 +708,30 @@ export default function Payment() {
               </div>
               {earnedPoints > 0 && (
                 <div style={{ marginTop: 10, padding: '9px 13px', borderRadius: 10, background: 'rgba(245,158,11,.08)', border: '1px solid rgba(245,158,11,.25)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 12, color: '#d97706', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5 }}>⭐ Điểm tích lũy nhận được</span>
+                  <span style={{ fontSize: 12, color: '#d97706', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    {CUSTOM_ICONS.sparkles}
+                    Điểm tích lũy nhận được
+                  </span>
                   <span style={{ fontSize: 13, fontWeight: 900, color: '#f59e0b' }}>+{earnedPoints.toLocaleString('vi-VN')} điểm</span>
                 </div>
               )}
             </div>
 
-            {/* Confirm button (not for transfer — it has its own) */}
-            {method !== 'transfer' && (
-              <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
-                <button className={`uv-button ${isProcessing ? 'is-processing' : ''}`} style={{ '--clr': '#00ad54' } as React.CSSProperties} onClick={handleConfirm} disabled={isProcessing} onTouchStart={(e) => { e.currentTarget.focus(); }}>
-                  <span className="uv-button-decor"></span>
-                  <div className="uv-button-content">
-                    <div className="uv-button__icon">
-                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
-                        <circle cx="12" cy="12" r="11" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5"/>
-                        <path d="M7 12.5l3.5 3.5L17 9" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                    </div>
-                    <span className="uv-button__text">{isProcessing ? 'Đang xử lý...' : 'Xác nhận đặt hàng'}</span>
+            {/* Confirm button */}
+            <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
+              <button className={`uv-button ${(isProcessing || method === 'transfer') ? 'is-processing' : ''}`} style={{ '--clr': method === 'transfer' ? '#3b82f6' : '#00ad54', cursor: method === 'transfer' ? 'wait' : 'pointer', opacity: method === 'transfer' ? 0.7 : 1 } as React.CSSProperties} onClick={handleConfirm} disabled={isProcessing || method === 'transfer'} onTouchStart={(e) => { e.currentTarget.focus(); }}>
+                <span className="uv-button-decor"></span>
+                <div className="uv-button-content">
+                  <div className="uv-button__icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
+                      <circle cx="12" cy="12" r="11" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5"/>
+                      <path d="M7 12.5l3.5 3.5L17 9" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
                   </div>
-                </button>
-              </div>
-            )}
+                  <span className="uv-button__text">{isProcessing ? 'Đang xử lý...' : method === 'transfer' ? 'Đang chờ chuyển khoản...' : 'Xác nhận đặt hàng'}</span>
+                </div>
+              </button>
+            </div>
 
             {/* Trust icons */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)', flexWrap: 'wrap' }}>
@@ -728,8 +747,24 @@ export default function Payment() {
         .payment-grid {
           grid-template-columns: 1fr 320px;
         }
+        /* Payment icon sizes — fit inside 44x44 container */
+        .pay-icon-visa { width: 24px; height: 15px; }
+        .pay-icon-mc { width: 22px; height: 14px; }
+        .pay-icon-cod { width: 30px; height: 19px; }
+        .pay-icon-vietqr { width: 38px; height: 18px; }
+
         @media (max-width: 768px) {
           .payment-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+          .pay-method-icon { width: 38px !important; height: 38px !important; border-radius: 10px !important; }
+          .pay-icon-visa { width: 20px; height: 13px; }
+          .pay-icon-mc { width: 18px; height: 12px; }
+          .pay-icon-cod { width: 26px; height: 16px; }
+          .pay-icon-vietqr { width: 32px; height: 15px; }
+          .pay-method-card { gap: 10px !important; padding: 10px 12px !important; }
+          .pay-method-label { font-size: 13px !important; }
+          .pay-method-sub { font-size: 11px !important; }
         }
         .uv-button {
           text-decoration: none;

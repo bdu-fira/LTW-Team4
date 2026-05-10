@@ -3,6 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
   Search, ShoppingCart, Heart, User,
   Menu, MapPin, ChevronDown, X, Clock, TrendingUp,
+  Package, LogOut, Settings, Headphones, Crown, GraduationCap, Star
 } from 'lucide-react';
 import { useApp } from '../App';
 import { CATEGORIES, formatPrice } from '../types';
@@ -52,7 +53,7 @@ function NavIconBtn({
   children: React.ReactNode;
 }) {
   return (
-    <button onClick={onClick} style={{
+    <button onClick={onClick} className="nav-icon-btn" style={{
       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
       background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.08)', color: '#fff',
       width: 44, height: 44, borderRadius: 14, cursor: 'pointer',
@@ -150,17 +151,43 @@ export default function Navbar() {
 
           {/* ── Logo ── */}
           <Link to="/" style={{
-            fontWeight: 900, fontSize: 20, color: '#fff', textDecoration: 'none',
-            display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0,
-            fontFamily: "'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif",
+            display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, textDecoration: 'none',
+            fontFamily: "'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif"
           }}>
-            <span style={{
-              background: '#fff', color: navBg, width: 36, height: 36, borderRadius: 10,
+            <div style={{
+              width: 38, height: 38, borderRadius: 12,
+              background: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 900, fontSize: 13, letterSpacing: -0.5,
-              transition: 'color 0.35s', boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-            }}>HKL</span>
-            <span className="hide-mobile" style={{ letterSpacing: 1 }}>STORE</span>
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+              transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+            }}
+            onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.05)'}
+            onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}>
+              {/* Abstract 3D Cube / Tech Polygon Logo */}
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7.5V16.5L12 22L22 16.5V7.5L12 2Z" stroke="url(#logoGrad1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M12 22V12" stroke="url(#logoGrad2)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M22 7.5L12 12L2 7.5" stroke="url(#logoGrad3)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <defs>
+                  <linearGradient id="logoGrad1" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#b91c1c"/>
+                    <stop offset="1" stopColor="#ef4444"/>
+                  </linearGradient>
+                  <linearGradient id="logoGrad2" x1="12" y1="12" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#dc2626"/>
+                    <stop offset="1" stopColor="#b91c1c"/>
+                  </linearGradient>
+                  <linearGradient id="logoGrad3" x1="2" y1="7.5" x2="22" y2="7.5" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#ef4444"/>
+                    <stop offset="1" stopColor="#f87171"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <span style={{ fontWeight: 900, fontSize: 18, color: '#fff', letterSpacing: 0.5, lineHeight: 1 }}>HKL</span>
+              <span className="hide-mobile" style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.7)', letterSpacing: 2, lineHeight: 1, marginTop: 3 }}>STORE</span>
+            </div>
           </Link>
 
           {/* ── Category button ── */}
@@ -190,19 +217,6 @@ export default function Navbar() {
             <Menu size={16} /> Danh mục
           </button>
 
-          {/* ── Location ── */}
-          <button
-            onClick={() => setLocationOpen(!locationOpen)}
-            className="hide-tablet"
-            style={{
-              display: 'flex', alignItems: 'center', gap: 4,
-              background: 'none', border: 'none', color: 'rgba(255,255,255,0.85)',
-              padding: '7px 8px', fontSize: 12, fontWeight: 500, cursor: 'pointer',
-              whiteSpace: 'nowrap', flexShrink: 0,
-            }}
-          >
-            <MapPin size={13} /> {selectedCity} <ChevronDown size={11} />
-          </button>
 
           {/* ── Search bar ── */}
           <div
@@ -295,7 +309,7 @@ export default function Navbar() {
             </NavIconBtn>
 
             {/* Divider */}
-            <div style={{ width: 1, height: 30, background: 'rgba(255,255,255,0.2)', margin: '0 4px' }} />
+            <div className="hide-mobile" style={{ width: 1, height: 30, background: 'rgba(255,255,255,0.2)', margin: '0 4px' }} />
 
             {/* ── User section ── */}
             {user ? (
@@ -375,59 +389,83 @@ export default function Navbar() {
                           </div>
                         </div>
                         <div style={{ display: 'flex', gap: 6, marginTop: 12, position: 'relative', zIndex: 1 }}>
-                          <span style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, backdropFilter: 'blur(8px)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                            👑 {user.rank}
+                          <span style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700, backdropFilter: 'blur(8px)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <Crown size={14} color="#fbbf24" strokeWidth={2.5} /> {user.rank}
                           </span>
-                          <span style={{ background: 'rgba(16,185,129,0.25)', border: '1px solid rgba(16,185,129,0.4)', color: '#6ee7b7', padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                            🎓 HKL-Student
-                          </span>
+                          {user.isStudent && (
+                            <span style={{ background: 'rgba(16,185,129,0.25)', border: '1px solid rgba(16,185,129,0.4)', color: '#6ee7b7', padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                              <GraduationCap size={14} color="#6ee7b7" strokeWidth={2.5} /> HKL-Student
+                            </span>
+                          )}
                         </div>
                       </div>
 
                       {/* Points bar */}
-                      <div style={{ padding: '10px 16px', background: 'var(--card2)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div style={{ fontSize: 12, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 5 }}>⭐ Điểm tích lũy</div>
-                        <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--primary)' }}>{user.points.toLocaleString('vi-VN')} điểm</div>
+                      <div style={{ padding: '12px 16px', background: 'var(--card2)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <Star size={16} color="#f59e0b" fill="#f59e0b" /> Điểm tích lũy
+                        </div>
+                        <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--primary)' }}>{user.points.toLocaleString('vi-VN')} điểm</div>
                       </div>
 
                       {/* Menu items */}
-                      <div style={{ padding: '6px 0' }}>
+                      <div style={{ padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
                         {[
-                          { label: 'Hồ sơ cá nhân', emoji: '👤', color: '#6366f1', bg: 'rgba(99,102,241,0.1)', path: '/profile' },
-                          { label: 'Đơn hàng của tôi', emoji: '📦', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', path: '/profile?tab=orders' },
-                          { label: 'Sản phẩm yêu thích', emoji: '❤️', color: '#ef4444', bg: 'rgba(239,68,68,0.1)', path: '/profile?tab=favorites' },
-                          ...(user.role === 'admin' ? [{ label: 'Quản trị Admin', emoji: '⚙️', color: '#10b981', bg: 'rgba(16,185,129,0.1)', path: '/admin' }] : []),
-                          ...(user.role === 'support' ? [{ label: 'Hỗ trợ Chat', emoji: '🎧', color: '#3b82f6', bg: 'rgba(59,130,246,0.12)', path: '/support/chat' }] : []),
+                          { label: 'Hồ sơ cá nhân', icon: <User size={18} strokeWidth={2.5} />, color: '#6366f1', bg: 'rgba(99,102,241,0.1)', path: '/profile' },
+                          { label: 'Đơn hàng của tôi', icon: <Package size={18} strokeWidth={2.5} />, color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', path: '/profile?tab=orders' },
+                          { label: 'Sản phẩm yêu thích', icon: <Heart size={18} strokeWidth={2.5} />, color: '#ef4444', bg: 'rgba(239,68,68,0.1)', path: '/profile?tab=favorites' },
+                          ...(user.role === 'admin' ? [{ label: 'Quản trị Admin', icon: <Settings size={18} strokeWidth={2.5} />, color: '#10b981', bg: 'rgba(16,185,129,0.1)', path: '/admin' }] : []),
+                          ...(user.role === 'support' ? [{ label: 'Hỗ trợ Chat', icon: <Headphones size={18} strokeWidth={2.5} />, color: '#3b82f6', bg: 'rgba(59,130,246,0.12)', path: '/support/chat' }] : []),
                         ].map(item => (
                           <button key={item.label} onClick={() => { navigate(item.path); setUserMenuOpen(false); }} style={{
                             width: '100%', background: 'none', border: 'none',
-                            padding: '10px 16px', textAlign: 'left', cursor: 'pointer',
-                            color: 'var(--text)', fontSize: 13, fontWeight: 600,
-                            display: 'flex', alignItems: 'center', gap: 12,
-                            transition: 'background 0.15s',
+                            padding: '12px 14px', textAlign: 'left', cursor: 'pointer',
+                            color: 'var(--text)', fontSize: 14, fontWeight: 600,
+                            display: 'flex', alignItems: 'center', gap: 14,
+                            borderRadius: 14, transition: 'all 0.2s',
                           }}
-                            onMouseEnter={e => (e.currentTarget.style.background = 'var(--hover)')}
-                            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                            onMouseEnter={e => {
+                              (e.currentTarget as HTMLButtonElement).style.background = 'var(--hover)';
+                              (e.currentTarget.querySelector('.icon-wrapper') as HTMLDivElement).style.transform = 'scale(1.1)';
+                            }}
+                            onMouseLeave={e => {
+                              (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+                              (e.currentTarget.querySelector('.icon-wrapper') as HTMLDivElement).style.transform = 'scale(1)';
+                            }}
                           >
-                            <div style={{ width: 34, height: 34, borderRadius: 10, background: item.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>{item.emoji}</div>
+                            <div className="icon-wrapper" style={{ width: 38, height: 38, borderRadius: 12, background: item.bg, color: item.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'transform 0.2s' }}>
+                              {item.icon}
+                            </div>
                             <span>{item.label}</span>
                           </button>
                         ))}
                       </div>
 
                       {/* Logout */}
-                      <div style={{ padding: '6px 10px 10px', borderTop: '1px solid var(--border)' }}>
+                      <div style={{ padding: '12px', borderTop: '1px solid var(--border)' }}>
                         <button onClick={() => { setUserMenuOpen(false); logout(); }} style={{
                           width: '100%', background: 'var(--primary-bg)', border: '1px solid var(--primary-border)',
-                          padding: '10px 16px', textAlign: 'left', cursor: 'pointer',
-                          color: 'var(--primary)', fontSize: 13, fontWeight: 700,
-                          display: 'flex', alignItems: 'center', gap: 12,
-                          borderRadius: 12, transition: 'all 0.2s',
+                          padding: '14px 16px', textAlign: 'left', cursor: 'pointer',
+                          color: 'var(--primary)', fontSize: 14, fontWeight: 700,
+                          display: 'flex', alignItems: 'center', gap: 14,
+                          borderRadius: 16, transition: 'all 0.2s',
                         }}
-                          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary)'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; }}
-                          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary-bg)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)'; }}
+                          onMouseEnter={e => { 
+                            (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary)'; 
+                            (e.currentTarget as HTMLButtonElement).style.color = '#fff';
+                            (e.currentTarget.querySelector('.logout-icon') as HTMLDivElement).style.color = '#fff';
+                            (e.currentTarget.querySelector('.logout-icon') as HTMLDivElement).style.background = 'rgba(255,255,255,0.2)';
+                          }}
+                          onMouseLeave={e => { 
+                            (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary-bg)'; 
+                            (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)';
+                            (e.currentTarget.querySelector('.logout-icon') as HTMLDivElement).style.color = 'var(--primary)';
+                            (e.currentTarget.querySelector('.logout-icon') as HTMLDivElement).style.background = 'rgba(220,38,38,0.1)';
+                          }}
                         >
-                          <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(220,38,38,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🚪</div>
+                          <div className="logout-icon" style={{ width: 38, height: 38, borderRadius: 12, background: 'rgba(220,38,38,0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}>
+                            <LogOut size={18} strokeWidth={2.5} />
+                          </div>
                           Đăng xuất
                         </button>
                       </div>
@@ -573,6 +611,21 @@ export default function Navbar() {
           @keyframes rr-rotate {
             0%   { transform:translateX(22px) rotate(0deg); }
             100% { transform:translateX(22px) rotate(360deg); }
+          }
+
+          /* ── Navbar Mobile Responsive ── */
+          @media (max-width: 768px) {
+            .nav-icon-btn {
+              width: 36px !important; height: 36px !important;
+              border-radius: 10px !important;
+            }
+            .nav-icon-btn span { font-size: 0 !important; }
+          }
+          @media (max-width: 480px) {
+            .nav-icon-btn {
+              width: 32px !important; height: 32px !important;
+              border-radius: 8px !important;
+            }
           }
         `}</style>
       </nav>

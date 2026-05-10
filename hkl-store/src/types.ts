@@ -42,6 +42,7 @@ export interface User {
   points: number;
   joinDate?: string;
   dob?: string;
+  isStudent?: boolean;
   addresses?: { id: string; name: string; phone: string; location: string; isDefault?: boolean }[];
 }
 
@@ -604,11 +605,12 @@ export const formatPrice = (price: number): string => {
 
 export const getStatusLabel = (status: Order['status']): { text: string; color: string } => {
   const map: Record<string, { text: string; color: string }> = {
-    pending:   { text: 'Chờ xác nhận',   color: 'var(--gold)'    },
-    confirmed: { text: 'Đã xác nhận',    color: 'var(--blue)'    },
-    shipping:  { text: 'Đang giao hàng', color: 'var(--blue)'    },
-    delivered: { text: 'Đã nhận hàng',   color: 'var(--green)'   },
-    cancelled: { text: 'Đã hủy',         color: 'var(--primary)' },
+    pending:    { text: 'Chờ xác nhận',    color: 'var(--gold)'    },
+    processing: { text: 'Đã thanh toán',   color: '#10b981'       },
+    confirmed:  { text: 'Đã xác nhận',     color: 'var(--blue)'   },
+    shipping:   { text: 'Đang giao hàng',  color: 'var(--blue)'   },
+    delivered:  { text: 'Đã nhận hàng',    color: 'var(--green)'  },
+    cancelled:  { text: 'Đã hủy',          color: 'var(--primary)' },
   };
   return map[status] || { text: status, color: 'var(--text2)' };
 };

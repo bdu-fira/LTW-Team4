@@ -80,3 +80,40 @@ exports.deleteUser = (req, res) => {
     });
   });
 };
+
+// ─── CHANGE PASSWORD (user tự đổi mật khẩu) ──────────────────────────────
+exports.changePassword = (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Chưa đăng nhập" });
+
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword)
+    return res.status(400).json({ message: "Vui lòng nhập đầy đủ thông tin" });
+  if (newPassword.length < 6)
+    return res.status(400).json({ message: "Mật khẩu mới phải có ít nhất 6 ký tự" });
+
+  const bcrypt = require("bcryptjs");
+
+  db.query("SELECT password FROM users WHERE id = ?", [userId], (err, rows) => {
+    if (err) return res.status(500).json({ message: "Lỗi server" });
+    if (rows.length === 0) return res.status(404).json({ message: "Không tìm thấy tài khoản" });
+
+    const storedPass = rows[0].password || "";
+    let isMatch = false;
+
+    if (storedPass.startsWith("$2b$") || storedPass.startsWith("$2a$")) {
+      isMatch = bcrypt.compareSync(currentPassword, storedPass);
+    } else {
+      isMatch = storedPass === currentPassword;
+    }
+
+    if (!isMatch)
+      return res.status(400).json({ message: "Mật khẩu hiện tại không đúng" });
+
+    const hashed = bcrypt.hashSync(newPassword, 10);
+    db.query("UPDATE users SET password = ? WHERE id = ?", [hashed, userId], (err2) => {
+      if (err2) return res.status(500).json({ message: "Lỗi server" });
+      res.json({ message: "Đổi mật khẩu thành công!" });
+    });
+  });
+};

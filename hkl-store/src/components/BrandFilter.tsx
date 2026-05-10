@@ -27,6 +27,12 @@ const BRAND_LOGO_URL: Record<string, string> = {
   gopro:    'https://cdn.simpleicons.org/gopro/ffffff',
   dji:      'https://cdn.simpleicons.org/dji/ffffff',
   insta360: 'https://cdn.simpleicons.org/insta360/ffffff',
+  lg:       'https://cdn.simpleicons.org/lg/ffffff',
+  huawei:   'https://cdn.simpleicons.org/huawei/ffffff',
+  nokia:    'https://cdn.simpleicons.org/nokia/ffffff',
+  bose:     'https://cdn.simpleicons.org/bose/ffffff',
+  jbl:      'https://cdn.simpleicons.org/jbl/ffffff',
+  marshall: 'https://cdn.simpleicons.org/marshall/ffffff',
 };
 
 // Màu nền thương hiệu chính thức
@@ -49,13 +55,37 @@ const BRAND_BG: Record<string, string> = {
   gopro:    '#00AEEF',
   dji:      '#2B2B2B',
   insta360: '#FF6F00',
+  lg:       '#A50034',
+  huawei:   '#FF0000',
+  nokia:    '#124191',
+  bose:     '#000000',
+  jbl:      '#FF6600',
+  marshall: '#000000',
 };
 
 export function BrandIcon({ brand, size = 20 }: { brand: string; size?: number }) {
   const [failed, setFailed] = useState(false);
-  const url = BRAND_LOGO_URL[brand];
-  const bg = BRAND_BG[brand] || 'linear-gradient(135deg, var(--primary), #f97316)';
-  const initial = (brand || '?').charAt(0).toUpperCase();
+  
+  let normalized = (brand || '').toLowerCase().trim();
+  if (normalized.includes('apple')) normalized = 'apple';
+  else if (normalized.includes('samsung')) normalized = 'samsung';
+  else if (normalized.includes('xiaomi')) normalized = 'xiaomi';
+  else if (normalized.includes('oppo')) normalized = 'oppo';
+  else if (normalized.includes('vivo')) normalized = 'vivo';
+  else if (normalized.includes('realme')) normalized = 'realme';
+  else if (normalized.includes('asus')) normalized = 'asus';
+  else if (normalized.includes('hp')) normalized = 'hp';
+  else if (normalized.includes('dell')) normalized = 'dell';
+  else if (normalized.includes('lenovo')) normalized = 'lenovo';
+  else if (normalized.includes('sony')) normalized = 'sony';
+  else if (normalized.includes('lg')) normalized = 'lg';
+  else if (normalized.includes('bose')) normalized = 'bose';
+  else if (normalized.includes('jbl')) normalized = 'jbl';
+  else if (normalized.includes('marshall')) normalized = 'marshall';
+
+  const url = BRAND_LOGO_URL[normalized];
+  const bg = BRAND_BG[normalized] || 'linear-gradient(135deg, var(--primary), #f97316)';
+  const initial = (normalized || '?').charAt(0).toUpperCase();
   const pad = size * 0.2;
 
   return (
@@ -67,7 +97,7 @@ export function BrandIcon({ brand, size = 20 }: { brand: string; size?: number }
       {url && !failed ? (
         <img
           src={url}
-          alt={brand}
+          alt={normalized}
           style={{ width: size - pad, height: size - pad, objectFit: 'contain' }}
           onError={() => setFailed(true)}
         />
@@ -197,9 +227,11 @@ export default function BrandFilter({ selected, onSelect }: Props) {
           onMouseEnter={e => { if (selected) e.currentTarget.style.background = 'var(--hover)'; }}
           onMouseLeave={e => { if (selected) e.currentTarget.style.background = 'transparent'; }}>
             <div style={{
-              width: 36, height: 36, borderRadius: 10, background: 'var(--card2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0,
-            }}>🏪</div>
+              width: 36, height: 36, borderRadius: 10, background: 'var(--card2)', color: 'var(--text2)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </div>
             <span style={{ flex: 1, textAlign: 'left' }}>Tất cả thương hiệu</span>
             {!selected && <Check size={16} color="var(--primary)" />}
           </button>

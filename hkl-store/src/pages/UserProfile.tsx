@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { User, Package, Heart, Gift, Star, Crown, GraduationCap, Edit3, Save, Camera, BarChart2, Calendar, ArrowUpRight, ArrowDownRight, MapPin, ShoppingBag, TrendingUp, Award, Coins, Ticket, Sparkles, ChevronRight, AlertCircle, Check, ShieldCheck } from 'lucide-react';
+import { User, Package, Heart, Gift, Star, Crown, GraduationCap, Edit3, Save, Camera, BarChart2, Calendar, ArrowUpRight, ArrowDownRight, MapPin, ShoppingBag, TrendingUp, Award, Coins, Ticket, Sparkles, ChevronRight, AlertCircle, Check, ShieldCheck, HeartCrack, Rocket, Banknote, Target, CreditCard, ShoppingCart, Hourglass, RefreshCcw, Phone, Mail, Smartphone, Cake } from 'lucide-react';
 import { useApp } from '../App';
 import { formatPrice, getStatusLabel } from '../types';
 import { ProductCard } from './Home';
@@ -85,24 +85,74 @@ function BarChart({ data, labels }: { data: number[]; labels: string[] }) {
 
 /* ─── Membership Card (thẻ VIP đẹp) ─── */
 function MemberCard({ user }: { user: any }) {
+  // Tính toán hạng dựa trên điểm thay vì chuỗi cứng trong DB
+  const displayRank = (user.points || 0) >= 1000 ? 'HKL-VIP' : 'HKL-Member';
+  const isVip = displayRank === 'HKL-VIP';
+
   const rankColors: Record<string, { from: string; to: string; accent: string }> = {
-    'HKL-VIP':    { from: '#92400e', to: '#78350f', accent: '#fbbf24' },
+    'HKL-VIP':    { from: '#18181b', to: '#09090b', accent: '#e8c37d' }, // Matte Titanium Black + Soft Gold
     'HKL-MEM':    { from: '#1e3a8a', to: '#1e40af', accent: '#60a5fa' },
     'HKL-Member': { from: '#1f2937', to: '#111827', accent: '#e5e7eb' },
   };
-  const colors = rankColors[user.rank] || rankColors['HKL-Member'];
+  const colors = rankColors[displayRank] || rankColors['HKL-Member'];
 
   return (
     <div style={{
-      background: `linear-gradient(135deg, ${colors.from} 0%, ${colors.to} 100%)`,
+      background: isVip 
+        ? `linear-gradient(145deg, #27272a 0%, #18181b 45%, #09090b 100%)` 
+        : `linear-gradient(135deg, ${colors.from} 0%, ${colors.to} 100%)`,
       borderRadius: 20, padding: '22px 24px', position: 'relative', overflow: 'hidden',
-      boxShadow: `0 8px 32px ${colors.from}60`,
+      border: isVip ? '1px solid rgba(232, 195, 125, 0.15)' : 'none',
+      boxShadow: isVip ? `0 15px 35px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.05)` : `0 8px 32px ${colors.from}60`, 
     }}>
-      {/* Decorative circles */}
-      <div style={{ position: 'absolute', top: -30, right: -30, width: 120, height: 120, borderRadius: '50%', background: `${colors.accent}15` }} />
-      <div style={{ position: 'absolute', bottom: -20, right: 60, width: 80, height: 80, borderRadius: '50%', background: `${colors.accent}10` }} />
+      {/* CSS Animation cho VIP siêu tinh tế */}
+      {isVip && (
+        <style>{`
+          @keyframes subtleMetallicShimmer {
+            0% { transform: translateX(-150%) skewX(-20deg); opacity: 0; }
+            30% { opacity: 0.15; }
+            50% { transform: translateX(150%) skewX(-20deg); opacity: 0; }
+            100% { transform: translateX(150%) skewX(-20deg); opacity: 0; }
+          }
+          @keyframes textShimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+          }
+          @keyframes floatBubble1 {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(-10px, 15px); }
+            100% { transform: translate(0, 0); }
+          }
+          @keyframes floatBubble2 {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(15px, -10px); }
+            100% { transform: translate(0, 0); }
+          }
+        `}</style>
+      )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
+      {/* Ánh kim lướt qua cực nhẹ nhàng */}
+      {isVip && (
+        <div style={{
+          position: 'absolute', top: 0, left: '-20%', width: '80%', height: '100%',
+          background: 'linear-gradient(90deg, transparent, rgba(232, 195, 125, 0.15), transparent)',
+          animation: 'subtleMetallicShimmer 5s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+          pointerEvents: 'none', zIndex: 1
+        }} />
+      )}
+      {/* Decorative circles (Bong bóng) */}
+      <div style={{ 
+        position: 'absolute', top: -30, right: -30, width: 120, height: 120, borderRadius: '50%', 
+        background: isVip ? 'radial-gradient(circle, rgba(251,191,36,0.15) 0%, rgba(251,191,36,0) 70%)' : `${colors.accent}15`,
+        animation: isVip ? 'floatBubble1 6s ease-in-out infinite' : 'none'
+      }} />
+      <div style={{ 
+        position: 'absolute', bottom: -20, right: 60, width: 80, height: 80, borderRadius: '50%', 
+        background: isVip ? 'radial-gradient(circle, rgba(251,191,36,0.2) 0%, rgba(251,191,36,0) 70%)' : `${colors.accent}10`,
+        animation: isVip ? 'floatBubble2 5s ease-in-out infinite' : 'none'
+      }} />
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, position: 'relative', zIndex: 2 }}>
         <div>
           <div style={{ fontSize: 11, color: `${colors.accent}aa`, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 4 }}>HKL Store</div>
           <div style={{ fontSize: 18, fontWeight: 900, color: '#fff', letterSpacing: 0.5 }}>{user.name}</div>
@@ -112,10 +162,19 @@ function MemberCard({ user }: { user: any }) {
         </div>
       </div>
 
-      <div style={{ fontSize: 13, color: `${colors.accent}bb`, fontWeight: 600, marginBottom: 6, letterSpacing: 0.5 }}>
-        {user.rank}
+      <div style={{ 
+        fontSize: 14, fontWeight: 800, marginBottom: 8, letterSpacing: 1, position: 'relative', zIndex: 2,
+        ...(isVip ? {
+          background: 'linear-gradient(to right, #e8c37d 20%, #ffffff 50%, #e8c37d 80%)',
+          backgroundSize: '200% auto',
+          color: 'transparent',
+          WebkitBackgroundClip: 'text',
+          animation: 'textShimmer 3s linear infinite'
+        } : { color: `${colors.accent}bb` })
+      }}>
+        {displayRank}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 12 }}>
         <div>
           <div style={{ fontSize: 10, color: `${colors.accent}77`, marginBottom: 2, letterSpacing: 0.5, textTransform: 'uppercase' }}>Điểm tích lũy</div>
           <div style={{ fontSize: 22, fontWeight: 900, color: colors.accent }}>{user.points.toLocaleString('vi-VN')}</div>
@@ -125,6 +184,45 @@ function MemberCard({ user }: { user: any }) {
           <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>{user.joinDate || '2026'}</div>
         </div>
       </div>
+
+      {/* Progress Bar (Kinh nghiệm) */}
+      {(() => {
+        const points = user.points || 0;
+        let nextRank = '';
+        let maxPoints = 0;
+        let progress = 0;
+        let missing = 0;
+
+        if (points < 1000) {
+          nextRank = 'HKL-VIP';
+          maxPoints = 1000;
+        }
+
+        if (maxPoints > 0) {
+          progress = (points / maxPoints) * 100;
+          missing = maxPoints - points;
+          return (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: `${colors.accent}aa`, marginBottom: 6, fontWeight: 600 }}>
+                <span>Tiến trình hạng</span>
+                <span>{progress.toFixed(1)}%</span>
+              </div>
+              <div style={{ height: 6, background: 'rgba(255,255,255,0.1)', borderRadius: 10, overflow: 'hidden' }}>
+                <div style={{ width: `${progress}%`, height: '100%', background: colors.accent, borderRadius: 10, transition: 'width 1s ease' }} />
+              </div>
+              <div style={{ fontSize: 11, color: `${colors.accent}aa`, marginTop: 6, textAlign: 'right' }}>
+                Cần thêm <strong style={{ color: colors.accent }}>{missing.toLocaleString('vi-VN')} điểm</strong> để lên hạng <strong>{nextRank}</strong>
+              </div>
+            </div>
+          );
+        } else {
+          return (
+            <div style={{ marginTop: 14, fontSize: 11, color: colors.accent, fontWeight: 700, textAlign: 'center', background: 'rgba(255,255,255,0.1)', padding: '6px', borderRadius: 8 }}>
+              🌟 Bạn đã đạt mức hạng tối đa 🌟
+            </div>
+          );
+        }
+      })()}
     </div>
   );
 }
@@ -158,6 +256,18 @@ export default function UserProfile() {
   const [deliveryPhoto, setDeliveryPhoto] = useState<string|null>(null);
   const [confirmingDelivery, setConfirmingDelivery] = useState(false);
   const deliveryPhotoRef = useRef<HTMLInputElement>(null);
+
+  /* ─── Student Registration state ─── */
+  const [studentModalOpen, setStudentModalOpen] = useState(false);
+  const [studentForm, setStudentForm] = useState({ school: '', studentId: '' });
+  const [studentPhoto, setStudentPhoto] = useState<string|null>(null);
+  const studentPhotoRef = useRef<HTMLInputElement>(null);
+  const [studentSubmitting, setStudentSubmitting] = useState(false);
+
+  /* ─── Change password state ─── */
+  const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
+  const [pwShow, setPwShow] = useState({ current: false, next: false, confirm: false });
+  const [pwLoading, setPwLoading] = useState(false);
 
   /* ─── Upload Payment Proof state ─── */
   const [uploadProofId, setUploadProofId] = useState<string|null>(null);
@@ -281,6 +391,19 @@ export default function UserProfile() {
       // Có thể fetchOrders() lại để cập nhật
       fetchOrders();
     }
+  };
+
+  /* ─── Change password handler ─── */
+  const handleChangePassword = async () => {
+    if (!pwForm.current) { notify('Vui lòng nhập mật khẩu hiện tại', 'error'); return; }
+    if (pwForm.next.length < 6) { notify('Mật khẩu mới phải có ít nhất 6 ký tự', 'error'); return; }
+    if (pwForm.next !== pwForm.confirm) { notify('Xác nhận mật khẩu không khớp', 'error'); return; }
+    setPwLoading(true);
+    const { error, data } = await userApi.changePassword(pwForm.current, pwForm.next);
+    setPwLoading(false);
+    if (error) { notify(error, 'error'); return; }
+    notify(data?.message || '✅ Đổi mật khẩu thành công!');
+    setPwForm({ current: '', next: '', confirm: '' });
   };
 
   const saveProfile = async () => {
@@ -534,19 +657,47 @@ export default function UserProfile() {
           .up-spend-grid { grid-template-columns:repeat(2,1fr); }
         }
         @media (max-width: 640px) {
-          .up-hero { padding: 22px 18px 70px; }
-          .up-profile-card { margin: -48px 12px 0; padding: 18px 16px; }
-          .up-stats { grid-template-columns:repeat(2,1fr); gap:8px; margin: 14px 12px 0; }
-          .up-tabbar { margin: 14px 12px 0; }
-          .up-content { margin: 14px 12px 0; }
+          .up-hero { padding: 24px 16px 68px; }
+          .up-profile-card {
+            margin: -50px 10px 0;
+            padding: 20px 16px;
+            border-radius: 20px;
+          }
+          /* Stack avatar + info vertically on mobile */
+          .up-profile-card > div:first-child {
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center;
+            gap: 14px !important;
+          }
+          /* Center the tags row */
+          .up-profile-card > div:first-child > div:nth-child(2) > div:last-child {
+            justify-content: center !important;
+          }
+          /* Full-width points box */
+          .up-profile-card > div:first-child > div:last-child {
+            width: 100%;
+          }
+          .up-stats { grid-template-columns:repeat(2,1fr); gap:8px; margin: 12px 10px 0; }
+          .up-stat-card { padding: 14px 10px; border-radius: 14px; }
+          .up-stat-card > div:first-child { width: 38px !important; height: 38px !important; border-radius: 12px !important; margin-bottom: 8px !important; }
+          .up-stat-card > div:nth-child(2) { font-size: 18px !important; }
+          .up-tabbar { margin: 12px 10px 0; padding: 5px; border-radius: 14px; }
+          .up-content { margin: 12px 10px 0; }
           .up-form-grid { grid-template-columns: 1fr !important; }
           .up-spend-grid { grid-template-columns: 1fr !important; }
           .up-voucher-grid { grid-template-columns: 1fr !important; }
-          .up-stat-card { padding: 14px 10px; }
+          .up-reward-grid { grid-template-columns: 1fr !important; }
+          .up-order-card { padding: 14px; border-radius: 14px; }
         }
         @media (max-width: 420px) {
-          .up-tab-btn { padding: 8px 11px; font-size: 12px; }
+          .up-hero { padding: 20px 14px 60px; }
+          .up-profile-card { margin: -44px 8px 0; padding: 16px 14px; }
+          .up-stats { margin: 10px 8px 0; gap: 6px; }
+          .up-tabbar { margin: 10px 8px 0; }
+          .up-tab-btn { padding: 8px 10px; font-size: 12px; }
           .up-tab-btn span.tab-label { display: none; }
+          .up-content { margin: 10px 8px 0; }
         }
       `}</style>
 
@@ -611,14 +762,16 @@ export default function UserProfile() {
               }}>
                 <Crown size={11} /> {user.rank}
               </span>
-              <span style={{
-                background: 'rgba(16,185,129,0.1)', color: 'var(--green)',
-                padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700,
-                border: '1px solid rgba(16,185,129,0.25)',
-                display: 'inline-flex', alignItems: 'center', gap: 4,
-              }}>
-                <GraduationCap size={11} /> HKL-Student
-              </span>
+              {user.isStudent && (
+                <span style={{
+                  background: 'rgba(16,185,129,0.1)', color: 'var(--green)',
+                  padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700,
+                  border: '1px solid rgba(16,185,129,0.25)',
+                  display: 'inline-flex', alignItems: 'center', gap: 4,
+                }}>
+                  <GraduationCap size={11} /> HKL-Student
+                </span>
+              )}
             </div>
           </div>
 
@@ -698,10 +851,10 @@ export default function UserProfile() {
 
               <div className="up-form-grid">
                 {[
-                  { label: 'Họ và tên', key: 'name', type: 'text', icon: '👤' },
-                  { label: 'Số điện thoại', key: 'phone', type: 'tel', icon: '📱' },
-                  { label: 'Email', key: 'email', type: 'email', icon: '✉️' },
-                  { label: 'Ngày sinh', key: 'dob', type: 'date', icon: '🎂' },
+                  { label: 'Họ và tên', key: 'name', type: 'text', icon: <User size={18} color="var(--primary)" /> },
+                  { label: 'Số điện thoại', key: 'phone', type: 'tel', icon: <Smartphone size={18} color="#10b981" /> },
+                  { label: 'Email', key: 'email', type: 'email', icon: <Mail size={18} color="#8b5cf6" /> },
+                  { label: 'Ngày sinh', key: 'dob', type: 'date', icon: <Cake size={18} color="#f59e0b" /> },
                 ].map(f => (
                   <div key={f.key} style={{ marginBottom: 18 }}>
                     <label className="up-field-label">{f.label}</label>
@@ -792,7 +945,64 @@ export default function UserProfile() {
                 </div>
               )}
             </div>
-            
+
+            {/* Đổi mật khẩu */}
+            <div style={{ background: 'var(--card)', borderRadius: 20, border: '1px solid var(--border)', padding: 26, marginTop: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+                <div style={{ width: 38, height: 38, borderRadius: 12, background: 'rgba(139,92,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div>
+                  <div style={{ fontSize: 16, fontWeight: 800 }}>Đổi mật khẩu</div>
+                  <div style={{ fontSize: 12, color: 'var(--text3)' }}>Bảo vệ tài khoản của bạn</div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {([
+                  { key: 'current' as const, label: 'Mật khẩu hiện tại' },
+                  { key: 'next'    as const, label: 'Mật khẩu mới' },
+                  { key: 'confirm' as const, label: 'Xác nhận mật khẩu mới' },
+                ]).map(f => (
+                  <div key={f.key}>
+                    <label className="up-field-label">{f.label}</label>
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type={pwShow[f.key] ? 'text' : 'password'}
+                        value={pwForm[f.key]}
+                        onChange={e => setPwForm({ ...pwForm, [f.key]: e.target.value })}
+                        placeholder={f.key === 'current' ? 'Nhập mật khẩu hiện tại...' : f.key === 'next' ? 'Tối thiểu 6 ký tự...' : 'Nhập lại mật khẩu mới...'}
+                        className="input-field"
+                        style={{ paddingRight: 42 }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPwShow(s => ({ ...s, [f.key]: !s[f.key] }))}
+                        style={{
+                          position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
+                          background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex',
+                        }}
+                      >
+                        {pwShow[f.key]
+                          ? <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                          : <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        }
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  onClick={handleChangePassword}
+                  disabled={pwLoading}
+                  className="btn-primary"
+                  style={{ padding: '11px 0', borderRadius: 12, fontSize: 14, fontWeight: 700, marginTop: 4, opacity: pwLoading ? 0.7 : 1 }}
+                >
+                  {pwLoading ? 'Đang xử lý...' : '🔐 Cập nhật mật khẩu'}
+                </button>
+              </div>
+            </div>
+
             </div>
 
             {/* Sidebar: Membership card + info */}
@@ -804,18 +1014,40 @@ export default function UserProfile() {
                   <Star size={14} color="var(--gold)" /> Đặc quyền thành viên
                 </div>
                 {[
-                  { icon: '🎁', text: 'Giảm thêm đến 10% khi mua', highlight: 'HKL-Student' },
-                  { icon: '💳', text: 'Tích điểm đổi quà mỗi đơn', highlight: '' },
-                  { icon: '🚀', text: 'Ưu tiên giao hàng nhanh', highlight: '' },
-                  { icon: '📞', text: 'Hỗ trợ ưu tiên 24/7', highlight: '' },
+                  { icon: <Gift size={18} strokeWidth={2.5} color="var(--primary)" />, text: 'Giảm thêm đến 10% khi mua', highlight: 'HKL-Student' },
+                  { icon: <CreditCard size={18} strokeWidth={2.5} color="#3b82f6" />, text: 'Tích điểm đổi quà mỗi đơn', highlight: '' },
+                  { icon: <Rocket size={18} strokeWidth={2.5} color="#8b5cf6" />, text: 'Ưu tiên giao hàng nhanh', highlight: '' },
+                  { icon: <Phone size={18} strokeWidth={2.5} color="#ec4899" />, text: 'Hỗ trợ ưu tiên 24/7', highlight: '' },
                 ].map((item, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: i < 3 ? '1px solid var(--border)' : 'none' }}>
-                    <span style={{ fontSize: 16 }}>{item.icon}</span>
-                    <span style={{ fontSize: 13, color: 'var(--text2)', flex: 1 }}>{item.text}</span>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: i < 3 ? '1px solid var(--border)' : 'none' }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--card2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      {item.icon}
+                    </div>
+                    <span style={{ fontSize: 13, color: 'var(--text2)', flex: 1, fontWeight: 500 }}>{item.text}</span>
                     {item.highlight && <span style={{ fontSize: 10, background: 'rgba(16,185,129,0.12)', color: 'var(--green)', padding: '2px 8px', borderRadius: 6, fontWeight: 700 }}>{item.highlight}</span>}
                   </div>
                 ))}
               </div>
+
+              {!user.isStudent && (
+                <div style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.02))', borderRadius: 18, border: '1px solid rgba(16,185,129,0.2)', padding: 20 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                    <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <GraduationCap size={22} color="#10b981" strokeWidth={2.5} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>HKL-Student</div>
+                      <div style={{ fontSize: 12, color: 'var(--green)', fontWeight: 600 }}>Chưa đăng ký</div>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 13, color: 'var(--text2)', marginBottom: 16, lineHeight: 1.5 }}>
+                    Đăng ký thẻ HSSV để nhận thêm các ưu đãi độc quyền: giảm thêm 10%, mã Freeship,...
+                  </div>
+                  <button onClick={() => setStudentModalOpen(true)} style={{ width: '100%', padding: '10px 0', borderRadius: 10, background: 'var(--green)', border: 'none', color: '#fff', fontSize: 13, fontWeight: 800, cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                    <ArrowUpRight size={16} /> Đăng ký ngay
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -991,8 +1223,8 @@ export default function UserProfile() {
                               📦 Xác nhận đã nhận hàng
                             </button>
                           )}
-                          {/* Nộp ảnh minh chứng chuyển khoản (nếu thanh toán qua chuyển khoản) */}
-                          {o.status === 'pending' && ['transfer', 'qr', 'bank', 'momo', 'zalopay'].includes((o.payment_method || o.payment || '').toLowerCase()) && (
+                          {/* Nộp ảnh minh chứng chuyển khoản (chỉ khi SePay CHƯA xác nhận) */}
+                          {o.status === 'pending' && (o as any).payment_status !== 'paid' && ((o.payment_method || o.payment || '').toLowerCase().includes('chuyển khoản') || ['transfer', 'qr', 'bank', 'momo', 'zalopay'].includes((o.payment_method || o.payment || '').toLowerCase())) && (
                             <button
                               onClick={() => { setUploadProofId(o.id); setProofPhoto(null); }}
                               style={{
@@ -1234,14 +1466,102 @@ export default function UserProfile() {
           </div>
         )}
 
+        {/* ── Modal Đăng ký HKL Student ── */}
+        {studentModalOpen && (
+          <div style={{
+            position: 'fixed', inset: 0, zIndex: 9999,
+            background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: 20, animation: 'fadeIn .15s ease',
+          }} onClick={e => { if (e.target === e.currentTarget && !studentSubmitting) setStudentModalOpen(false); }}>
+            <div style={{
+              background: 'var(--card)', borderRadius: 24, padding: '28px 26px',
+              maxWidth: 420, width: '100%', boxShadow: '0 24px 80px rgba(0,0,0,0.3)',
+              border: '1.5px solid var(--border)', animation: 'slideUp .2s ease',
+            }}>
+              <div style={{ width: 60, height: 60, borderRadius: 16, background: 'rgba(16,185,129,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: 'var(--green)' }}>
+                <GraduationCap size={32} strokeWidth={2.5} />
+              </div>
+              <div style={{ fontSize: 18, fontWeight: 900, textAlign: 'center', marginBottom: 6 }}>Đăng ký HKL-Student</div>
+              <div style={{ fontSize: 13, color: 'var(--text3)', textAlign: 'center', marginBottom: 20, lineHeight: 1.6 }}>
+                Vui lòng điền đầy đủ thông tin để xét duyệt.<br/>Quá trình xét duyệt có thể mất 1-2 ngày.
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: 'var(--text2)' }}>Tên trường đại học / THPT</label>
+                  <input type="text" className="input-field" placeholder="VD: Đại học Khoa học Tự nhiên" value={studentForm.school} onChange={e => setStudentForm({...studentForm, school: e.target.value})} style={{ width: '100%', boxSizing: 'border-box' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: 'var(--text2)' }}>Mã số Học sinh/Sinh viên</label>
+                  <input type="text" className="input-field" placeholder="Nhập MSSV" value={studentForm.studentId} onChange={e => setStudentForm({...studentForm, studentId: e.target.value})} style={{ width: '100%', boxSizing: 'border-box' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: 'var(--text2)' }}>Ảnh thẻ HSSV hoặc Căn cước (3x4)</label>
+                  <input ref={studentPhotoRef} type="file" accept="image/*" style={{ display: 'none' }}
+                    onChange={e => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = ev => setStudentPhoto(ev.target?.result as string);
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                  {studentPhoto ? (
+                    <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1.5px solid var(--border)', height: 120 }}>
+                      <img src={studentPhoto} alt="Student Card" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <button onClick={() => setStudentPhoto(null)} style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: '50%', background: 'rgba(0,0,0,0.6)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
+                    </div>
+                  ) : (
+                    <button onClick={() => studentPhotoRef.current?.click()} style={{ width: '100%', padding: '24px 0', borderRadius: 12, border: '2px dashed var(--border)', background: 'var(--card2)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, transition: 'all 0.2s', color: 'var(--text3)' }}>
+                      <Camera size={24} />
+                      <span style={{ fontSize: 13, fontWeight: 600 }}>Tải ảnh thẻ lên (Tối đa 5MB)</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button onClick={() => setStudentModalOpen(false)} disabled={studentSubmitting} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1.5px solid var(--border)', background: 'var(--card2)', cursor: 'pointer', fontWeight: 700, fontSize: 14, color: 'var(--text2)' }}>Hủy</button>
+                <button
+                  onClick={() => {
+                    if (!studentForm.school || !studentForm.studentId || !studentPhoto) return notify('Vui lòng điền đầy đủ thông tin và tải ảnh chân dung 3x4 lên!');
+                    setStudentSubmitting(true);
+                    setTimeout(() => {
+                      setStudentSubmitting(false);
+                      setStudentModalOpen(false);
+                      notify('Đã nộp hồ sơ xét duyệt thành công! Vui lòng chờ 1-2 ngày.');
+                    }, 1500);
+                  }}
+                  disabled={studentSubmitting}
+                  style={{
+                    flex: 1.5, padding: '12px 0', borderRadius: 12, border: 'none',
+                    background: 'var(--green)', color: '#fff',
+                    cursor: studentSubmitting ? 'not-allowed' : 'pointer',
+                    fontWeight: 800, fontSize: 14,
+                    boxShadow: '0 4px 16px rgba(16,185,129,.3)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                    opacity: studentSubmitting ? 0.7 : 1,
+                  }}>
+                  {studentSubmitting ? <div style={{ width: 14, height: 14, border: '2px solid #fff', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin .6s linear infinite' }}/> : 'Nộp hồ sơ'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* TAB: Yêu thích */}
         {activeTab === 'favorites' && (
           <div className="animate-fadeIn">
             {favorites.length === 0
               ? <div style={{ textAlign: 'center', padding: 70, background: 'var(--card)', borderRadius: 20, border: '1px solid var(--border)' }}>
-                  <div style={{ fontSize: 52, marginBottom: 14 }}>💔</div>
-                  <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Chưa có sản phẩm yêu thích</div>
-                  <div style={{ fontSize: 13, color: 'var(--text3)' }}>Nhấn ♥ để lưu sản phẩm bạn thích</div>
+                  <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'center' }}>
+                    <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'var(--primary-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <HeartCrack size={40} color="var(--primary)" strokeWidth={2} />
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 8 }}>Chưa có sản phẩm yêu thích</div>
+                  <div style={{ fontSize: 13, color: 'var(--text3)' }}>Nhấn <Heart size={14} color="var(--primary)" fill="currentColor" style={{ verticalAlign: 'middle', margin: '0 2px' }}/> để lưu sản phẩm bạn thích</div>
                 </div>
               : <div className="grid-products stagger">{favorites.map((p, i) => <ProductCard key={p.id} product={p} animDelay={i * 0.05} />)}</div>
             }
@@ -1306,7 +1626,15 @@ export default function UserProfile() {
                     <div style={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: 5, background: itemColor, borderRadius: '18px 0 0 18px' }} />
                     <div style={{ paddingLeft: 10 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                        <span style={{ fontSize: 32 }}>{item.icon}</span>
+                        <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--card2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {item.icon === '🚀' ? <Rocket size={24} color={itemColor} /> :
+                           item.icon === '💰' ? <Banknote size={24} color={itemColor} /> :
+                           item.icon === '🎯' ? <Target size={24} color={itemColor} /> :
+                           item.icon === '💳' ? <CreditCard size={24} color={itemColor} /> :
+                           item.icon === '👑' ? <Crown size={24} color={itemColor} /> :
+                           item.icon === '🎁' ? <Gift size={24} color={itemColor} /> :
+                           <Sparkles size={24} color={itemColor} />}
+                        </div>
                         <div style={{
                           background: canAfford && !alreadyOwned ? `${itemColor}20` : 'var(--card2)',
                           border: `1px solid ${canAfford && !alreadyOwned ? itemColor+'40' : 'var(--border)'}`,
@@ -1395,14 +1723,19 @@ export default function UserProfile() {
               <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <AlertCircle size={14} color="var(--text3)" /> Hướng dẫn tích điểm
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {[
-                  '🛒 Mỗi đơn hàng 1.000.000đ → nhận 100 điểm tích lũy',
-                  '🎟️ Dùng điểm đổi voucher giảm giá cho đơn sau',
-                  '⏳ Voucher có hạn sử dụng, hãy sử dụng trước khi hết hạn',
-                  '🔄 Điểm không có hạn, có thể tích lũy lâu dài',
-                ].map((t, i) => (
-                  <div key={i} style={{ fontSize: 12, color: 'var(--text2)' }}>{t}</div>
+                  { icon: <ShoppingCart size={15} color="#3b82f6" />, text: 'Mỗi đơn hàng 1.000.000đ → nhận 100 điểm tích lũy' },
+                  { icon: <Ticket size={15} color="#ec4899" />, text: 'Dùng điểm đổi voucher giảm giá cho đơn sau' },
+                  { icon: <Hourglass size={15} color="#f59e0b" />, text: 'Voucher có hạn sử dụng, hãy sử dụng trước khi hết hạn' },
+                  { icon: <RefreshCcw size={15} color="#10b981" />, text: 'Điểm không có hạn, có thể tích lũy lâu dài' },
+                ].map((item, i) => (
+                  <div key={i} style={{ fontSize: 12, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: 6, background: 'var(--card)' }}>
+                      {item.icon}
+                    </div>
+                    {item.text}
+                  </div>
                 ))}
               </div>
             </div>
@@ -1422,7 +1755,11 @@ export default function UserProfile() {
                     <div key={v.code} className="up-voucher-card" style={{ background: 'rgba(16,185,129,.06)' }}>
                       <div style={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: 5, background: 'var(--green)', borderRadius: '18px 0 0 18px' }} />
                       <div style={{ paddingLeft: 8 }}>
-                        <div style={{ fontSize: 24, marginBottom: 8 }}>🎁</div>
+                        <div style={{ marginBottom: 12 }}>
+                          <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(16,185,129,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--green)' }}>
+                            <Gift size={20} strokeWidth={2.5} />
+                          </div>
+                        </div>
                         <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--green)', marginBottom: 4 }}>{v.title}</div>
                         <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
                           <Calendar size={10} /> HSD: {v.exp}
@@ -1449,14 +1786,18 @@ export default function UserProfile() {
             </div>
             <div className="animate-fadeIn up-voucher-grid">
               {[
-                { code: 'GIAM10', icon: '🎯', title: 'Giảm 10% đơn hàng', desc: 'Áp dụng cho tất cả sản phẩm', exp: '30/04/2026', color: 'var(--primary)', bg: 'var(--primary-bg)' },
-                { code: 'GIAM50K', icon: '💰', title: 'Giảm 50.000đ', desc: 'Đơn tối thiểu 500.000đ', exp: '30/04/2026', color: 'var(--green)', bg: 'rgba(16,185,129,0.08)' },
-                { code: 'FREESHIP', icon: '🚀', title: 'Miễn phí vận chuyển', desc: 'Đơn tối thiểu 200.000đ', exp: '15/05/2026', color: '#6366f1', bg: 'rgba(99,102,241,0.08)' },
+                { code: 'GIAM10', icon: <Target size={24} color="var(--primary)" />, title: 'Giảm 10% đơn hàng', desc: 'Áp dụng cho tất cả sản phẩm', exp: '30/04/2026', color: 'var(--primary)', bg: 'var(--primary-bg)' },
+                { code: 'GIAM50K', icon: <Banknote size={24} color="var(--green)" />, title: 'Giảm 50.000đ', desc: 'Đơn tối thiểu 500.000đ', exp: '30/04/2026', color: 'var(--green)', bg: 'rgba(16,185,129,0.08)' },
+                { code: 'FREESHIP', icon: <Rocket size={24} color="#6366f1" />, title: 'Miễn phí vận chuyển', desc: 'Đơn tối thiểu 200.000đ', exp: '15/05/2026', color: '#6366f1', bg: 'rgba(99,102,241,0.08)' },
               ].map(v => (
                 <div key={v.code} className="up-voucher-card" style={{ background: v.bg }}>
                   <div style={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: 5, background: v.color, borderRadius: '18px 0 0 18px' }} />
                   <div style={{ paddingLeft: 8 }}>
-                    <div style={{ fontSize: 28, marginBottom: 10 }}>{v.icon}</div>
+                    <div style={{ marginBottom: 12 }}>
+                      <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--card2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {v.icon}
+                      </div>
+                    </div>
                     <div style={{ fontWeight: 800, fontSize: 15, color: v.color, marginBottom: 5 }}>{v.title}</div>
                     <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 3 }}>{v.desc}</div>
                     <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 4 }}>

@@ -573,8 +573,8 @@ export default function FilterToolBar({ filters, onChange, totalResults, selecte
         {totalActive > 0 && <span style={{ width:1, height:16, background:'var(--border)', flexShrink:0 }} />}
 
         {/* Active tags */}
-        {selectedBrand && <FilterTag label={brands.find(b => String(b.id) === String(selectedBrand))?.name ?? ''} onRemove={() => onBrandSelect?.(null)} />}
-        {filters.category && <FilterTag label={categories.find(c => String(c.id) === String(filters.category))?.name ?? ''} onRemove={() => set('category', null)} />}
+        {selectedBrand && <FilterTag label={brands.find(b => String(b.id) === String(selectedBrand))?.name || String(selectedBrand)} onRemove={() => onBrandSelect?.(null)} />}
+        {filters.category && <FilterTag label={categories.find(c => String(c.id) === String(filters.category))?.name || String(filters.category)} onRemove={() => set('category', null)} />}
         {filters.ram && <FilterTag label={`RAM ${filters.ram}`} onRemove={() => set('ram', null)} />}
         {filters.storage && <FilterTag label={`Ổ cứng ${filters.storage}`} onRemove={() => set('storage', null)} />}
         {filters.cpu && <FilterTag label={`${filters.cpu}`} onRemove={() => set('cpu', null)} />}

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, ShieldCheck, Truck, Tag } from 'lucide-react';
+import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, ShieldCheck, Truck, Tag, ShoppingCart } from 'lucide-react';
 import { useApp } from '../App';
 import { formatPrice } from '../types';
 
@@ -11,8 +11,12 @@ export default function Cart() {
   if (cart.length === 0) {
     return (
       <div className="container" style={{ textAlign: 'center', padding: '80px 16px' }}>
-        <div style={{ fontSize: 56, marginBottom: 16 }}>🛒</div>
-        <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Giỏ hàng trống</div>
+        <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'center' }}>
+          <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'var(--primary-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ShoppingCart size={40} color="var(--primary)" />
+          </div>
+        </div>
+        <div style={{ fontSize: 20, fontWeight: 800, marginBottom: 8 }}>Giỏ hàng trống</div>
         <div style={{ fontSize: 14, color: 'var(--text2)', marginBottom: 24 }}>
           Hãy thêm sản phẩm yêu thích vào giỏ hàng
         </div>

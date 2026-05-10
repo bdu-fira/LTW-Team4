@@ -384,14 +384,15 @@ function TabOrders() {
 
   const statusOpts = [
     { value: 'all', label: 'Tất cả' },
-    { value: 'pending',   label: 'Chờ xác nhận' },
-    { value: 'confirmed', label: 'Đã xác nhận' },
-    { value: 'shipping',  label: 'Đang giao' },
-    { value: 'delivered', label: 'Đã giao' },
-    { value: 'cancelled', label: 'Đã hủy' },
+    { value: 'pending',    label: 'Chờ xác nhận' },
+    { value: 'processing', label: 'Đã thanh toán' },
+    { value: 'confirmed',  label: 'Đã xác nhận' },
+    { value: 'shipping',   label: 'Đang giao' },
+    { value: 'delivered',  label: 'Đã giao' },
+    { value: 'cancelled',  label: 'Đã hủy' },
   ];
-  const nextStatus: Record<string, string> = { pending: 'confirmed', confirmed: 'shipping', shipping: 'delivered' };
-  const nextLabel:  Record<string, string> = { pending: '✓ Xác nhận', confirmed: '🚚 Giao hàng', shipping: '✅ Đã nhận' };
+  const nextStatus: Record<string, string> = { pending: 'confirmed', processing: 'shipping', confirmed: 'shipping', shipping: 'delivered' };
+  const nextLabel:  Record<string, string> = { pending: '✓ Xác nhận', processing: '🚚 Giao hàng', confirmed: '🚚 Giao hàng', shipping: '✅ Đã nhận' };
 
   const filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
 
@@ -539,6 +540,8 @@ function TabOrders() {
                           <div style={{ fontWeight: 600, color: 'var(--text2)' }}>{paymentLabel[o.payment] || o.payment}</div>
                           {hasProof ? (
                             <div style={{ fontSize: 9, marginTop: 4, color: '#16a34a', fontWeight: 700, display: 'inline-block', background: '#16a34a15', padding: '2px 4px', borderRadius: 6 }}>✅ Đã gửi MC</div>
+                          ) : o.payment_status === 'paid' ? (
+                            <div style={{ fontSize: 9, marginTop: 4, color: '#16a34a', fontWeight: 700, display: 'inline-block', background: '#16a34a15', padding: '2px 4px', borderRadius: 6 }}>✅ Đã TT</div>
                           ) : isTransfer ? (
                             <div style={{ fontSize: 9, marginTop: 4, color: '#f59e0b', fontWeight: 600, display: 'inline-block', background: '#f59e0b15', padding: '2px 4px', borderRadius: 6 }}>⏳ Chờ MC</div>
                           ) : null}
@@ -582,7 +585,7 @@ function TabOrders() {
                                   <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>💳 Thanh toán</div>
                                   <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>{paymentLabel[o.payment] || o.payment}</div>
                                   <div style={{ fontSize: 12, marginBottom: 3 }}>Tổng: <b style={{ color: 'var(--primary)' }}>{formatPrice(o.total)}</b></div>
-                                  {o.payment_status && <div style={{ fontSize: 11, color: 'var(--text3)' }}>Trạng thái: {o.payment_status}</div>}
+                                  {o.payment_status && <div style={{ fontSize: 11, color: o.payment_status === 'paid' ? 'var(--green)' : 'var(--text3)' }}>Trạng thái: {o.payment_status === 'paid' ? '✅ Đã thanh toán' : o.payment_status}</div>}
                                   {o.paid_at && <div style={{ fontSize: 11, color: 'var(--green)', marginTop: 3 }}>✅ {new Date(o.paid_at).toLocaleString('vi-VN')}</div>}
                                   {o.note && <div style={{ fontSize: 11, color: 'var(--text2)', marginTop: 6, background: 'var(--card2)', borderRadius: 8, padding: '6px 10px' }}>📝 {o.note}</div>}
                                 </div>
@@ -590,45 +593,62 @@ function TabOrders() {
 
                               {/* Payment Proof Section */}
                               {isTransfer && (
-                                <div style={{ background: hasProof ? 'rgba(22,163,74,.06)' : 'rgba(245,158,11,.06)', borderRadius: 12, padding: '14px 16px', border: `1.5px solid ${hasProof ? 'rgba(22,163,74,.25)' : 'rgba(245,158,11,.25)'}` }}>
-                                  <div style={{ fontSize: 10, fontWeight: 800, color: hasProof ? '#16a34a' : '#d97706', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 }}>
-                                    🖼 Ảnh minh chứng thanh toán — {hasProof ? 'ĐÃ CÓ ✅' : 'CHƯA CÓ ⏳'}
-                                  </div>
-                                  {hasProof ? (
-                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-                                      <div style={{ position: 'relative', flexShrink: 0 }}>
-                                        <img src={o.payment_proof} alt="Minh chứng"
-                                          style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 12, border: '2px solid rgba(22,163,74,.4)', cursor: 'zoom-in', boxShadow: '0 4px 16px rgba(0,0,0,.15)' }}
-                                          onClick={e => { e.stopPropagation(); setProofModal(o.payment_proof); }}
-                                          onError={e => { (e.target as HTMLImageElement).alt = 'Không tải được ảnh'; }} />
-                                        <div style={{ position: 'absolute', bottom: 6, right: 6, background: 'rgba(0,0,0,.7)', color: '#fff', fontSize: 9, fontWeight: 700, borderRadius: 4, padding: '2px 6px' }}>🔍 Xem lớn</div>
-                                      </div>
-                                      <div style={{ flex: 1, minWidth: 160 }}>
-                                        <div style={{ fontSize: 13, fontWeight: 700, color: '#16a34a', marginBottom: 6 }}>✅ Khách đã gửi xác nhận chuyển khoản</div>
-                                        {o.paid_at && <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8 }}>🕐 {new Date(o.paid_at).toLocaleString('vi-VN')}</div>}
-                                        <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.6, marginBottom: 10 }}>Kiểm tra ảnh và xác nhận nếu chuyển khoản hợp lệ.</div>
-                                        {o.status === 'pending' && (
-                                          <button onClick={e => { e.stopPropagation(); handleStatus(o.id, 'confirmed'); }} disabled={updating === o.id}
-                                            style={{ padding: '8px 18px', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#16a34a,#15803d)', color: '#fff', fontSize: 12, fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 12px rgba(22,163,74,.4)' }}>
-                                            ✓ Xác nhận đã nhận tiền
-                                          </button>
-                                        )}
-                                        {o.status !== 'pending' && o.status !== 'cancelled' && (
-                                          <span style={{ fontSize: 12, fontWeight: 700, color: '#16a34a', background: 'rgba(22,163,74,.1)', padding: '6px 12px', borderRadius: 8, display: 'inline-block' }}>✅ Đã xác nhận</span>
-                                        )}
+                                <div style={{ background: (hasProof || o.payment_status === 'paid') ? 'rgba(22,163,74,.06)' : 'rgba(245,158,11,.06)', borderRadius: 12, padding: '14px 16px', border: `1.5px solid ${(hasProof || o.payment_status === 'paid') ? 'rgba(22,163,74,.25)' : 'rgba(245,158,11,.25)'}` }}>
+                                  {o.payment_status === 'paid' && !hasProof ? (
+                                    /* SePay đã xác nhận thanh toán — không cần ảnh minh chứng */
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                      <div style={{ width: 60, height: 60, borderRadius: 10, background: 'rgba(22,163,74,.1)', border: '2px solid rgba(22,163,74,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>✅</div>
+                                      <div>
+                                        <div style={{ fontSize: 13, fontWeight: 700, color: '#16a34a', marginBottom: 4 }}>Đã thanh toán thành công qua SePay</div>
+                                        <div style={{ fontSize: 12, color: 'var(--text2)' }}>Hệ thống tự động xác nhận nhận tiền chuyển khoản. Không cần ảnh minh chứng.</div>
+                                        {o.paid_at && <div style={{ fontSize: 11, color: 'var(--green)', marginTop: 4 }}>🕒 {new Date(o.paid_at).toLocaleString('vi-VN')}</div>}
                                       </div>
                                     </div>
                                   ) : (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                      <div style={{ width: 60, height: 60, borderRadius: 10, background: 'rgba(245,158,11,.1)', border: '2px dashed rgba(245,158,11,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>🏦</div>
-                                      <div>
-                                        <div style={{ fontSize: 13, fontWeight: 700, color: '#d97706', marginBottom: 4 }}>Chờ khách gửi ảnh minh chứng</div>
-                                        <div style={{ fontSize: 12, color: 'var(--text3)' }}>Hệ thống tự động xác nhận khi khách upload ảnh trong trang đơn hàng.</div>
+                                    /* Logic cũ: hiện ảnh minh chứng hoặc chờ gửi */
+                                    <>
+                                      <div style={{ fontSize: 10, fontWeight: 800, color: hasProof ? '#16a34a' : '#d97706', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 }}>
+                                        🖼 Ảnh minh chứng thanh toán — {hasProof ? 'ĐÃ CÓ ✅' : 'CHƯ̆A CÓ ⏳'}
                                       </div>
-                                    </div>
+                                      {hasProof ? (
+                                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+                                          <div style={{ position: 'relative', flexShrink: 0 }}>
+                                            <img src={o.payment_proof} alt="Minh chứng"
+                                              style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 12, border: '2px solid rgba(22,163,74,.4)', cursor: 'zoom-in', boxShadow: '0 4px 16px rgba(0,0,0,.15)' }}
+                                              onClick={e => { e.stopPropagation(); setProofModal(o.payment_proof); }}
+                                              onError={e => { (e.target as HTMLImageElement).alt = 'Không tải được ảnh'; }} />
+                                            <div style={{ position: 'absolute', bottom: 6, right: 6, background: 'rgba(0,0,0,.7)', color: '#fff', fontSize: 9, fontWeight: 700, borderRadius: 4, padding: '2px 6px' }}>🔍 Xem lớn</div>
+                                          </div>
+                                          <div style={{ flex: 1, minWidth: 160 }}>
+                                            <div style={{ fontSize: 13, fontWeight: 700, color: '#16a34a', marginBottom: 6 }}>✅ Khách đã gửi xác nhận chuyển khoản</div>
+                                            {o.paid_at && <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8 }}>🕐 {new Date(o.paid_at).toLocaleString('vi-VN')}</div>}
+                                            <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.6, marginBottom: 10 }}>Kiểm tra ảnh và xác nhận nếu chuyển khoản hợp lệ.</div>
+                                            {o.status === 'pending' && (
+                                              <button onClick={e => { e.stopPropagation(); handleStatus(o.id, 'confirmed'); }} disabled={updating === o.id}
+                                                style={{ padding: '8px 18px', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#16a34a,#15803d)', color: '#fff', fontSize: 12, fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 12px rgba(22,163,74,.4)' }}>
+                                                ✓ Xác nhận đã nhận tiền
+                                              </button>
+                                            )}
+                                            {o.status !== 'pending' && o.status !== 'cancelled' && (
+                                              <span style={{ fontSize: 12, fontWeight: 700, color: '#16a34a', background: 'rgba(22,163,74,.1)', padding: '6px 12px', borderRadius: 8, display: 'inline-block' }}>✅ Đã xác nhận</span>
+                                            )}
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                          <div style={{ width: 60, height: 60, borderRadius: 10, background: 'rgba(245,158,11,.1)', border: '2px dashed rgba(245,158,11,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>🏦</div>
+                                          <div>
+                                            <div style={{ fontSize: 13, fontWeight: 700, color: '#d97706', marginBottom: 4 }}>Chờ khách gửi ảnh minh chứng</div>
+                                            <div style={{ fontSize: 12, color: 'var(--text3)' }}>Hệ thống tự động xác nhận khi khách upload ảnh trong trang đơn hàng.</div>
+                                          </div>
+                                        </div>
+                                      )}
+                                    </>
                                   )}
                                 </div>
                               )}
+
+
 
                               {/* Product items detail */}
                               <div style={{ background: 'var(--card)', borderRadius: 12, border: '1px solid var(--border)', overflow: 'hidden' }}>

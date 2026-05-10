@@ -9,6 +9,9 @@ router.get("/", verifyToken, isAdmin, userController.getUsers);
 // PUT /api/users/profile — user tự cập nhật thông tin cá nhân
 router.put("/profile", verifyToken, userController.updateProfile);
 
+// PUT /api/users/change-password — user tự đổi mật khẩu
+router.put("/change-password", verifyToken, userController.changePassword);
+
 // PUT /api/users/:id/status — admin kích hoạt / vô hiệu hóa tài khoản
 router.put("/:id/status", verifyToken, isAdmin, userController.updateStatus);
 

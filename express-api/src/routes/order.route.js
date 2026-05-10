@@ -6,13 +6,17 @@ const { verifyToken } = require("../middlewares/auth.middleware");
 // POST /api/orders        — Tạo đơn từ giỏ hàng (checkout)
 router.post("/", verifyToken, order.createOrder);
 
+// ── SePay webhook & check (PHẢI đặt TRƯỚC /:id) ──
+router.post('/sepay-webhook', order.sepayWebhook);
+router.get('/check-payment/:ref', order.checkPayment);
+
 // GET /api/orders/all     — Admin: lấy tất cả đơn
 router.get("/all", verifyToken, order.getAllOrders);
 
 // GET /api/orders/user/:user_id — Lấy đơn của user
 router.get("/user/:user_id", verifyToken, order.getUserOrders);
 
-// GET /api/orders/:id     — Chi tiết đơn hàng
+// GET /api/orders/:id     — Chi tiết đơn hàng (wildcard — phải đặt SAU các route cụ thể)
 router.get("/:id", order.getOrderDetail);
 
 // GET /api/orders/:id/track — Tracking đơn (public)

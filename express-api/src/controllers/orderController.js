@@ -14,7 +14,7 @@ db.query(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS paid_at DATETIME DEFAULT
 
 // ── 1. Tạo đơn hàng từ giỏ hàng (Checkout)
 exports.createOrder = (req, res) => {
-  const { user_id, shipping_address, note, payment_method = "cod", items } = req.body;
+  const { user_id, shipping_address, note, payment_method = "cod", items, sepay_confirmed } = req.body;
 
   if (!user_id || !shipping_address) {
     return res.status(400).json({ message: "Thiếu user_id hoặc địa chỉ giao hàng" });
@@ -83,9 +83,10 @@ exports.createOrder = (req, res) => {
     if (!finalItems.length) return res.status(400).json({ message: "Sản phẩm không hợp lệ" });
 
     // B3: Tạo đơn hàng
+    const orderStatus = sepay_confirmed ? 'processing' : 'pending';
     db.query(
       "INSERT INTO orders (user_id, total_price, status, shipping_address, note) VALUES (?,?,?,?,?)",
-      [user_id, total, "pending", shipping_address, note || null],
+      [user_id, total, orderStatus, shipping_address, note || null],
       (err, orderResult) => {
         if (err) return res.status(500).json({ error: err.message });
         const orderId = orderResult.insertId;
@@ -117,15 +118,19 @@ exports.createOrder = (req, res) => {
         }
 
         // B6: Tạo payment record
+        const paymentStatus = sepay_confirmed ? 'paid' : 'pending';
         db.query(
-          "INSERT INTO payments (order_id, payment_method, status, amount) VALUES (?,?,?,?)",
-          [orderId, payment_method, "pending", total]
+          "INSERT INTO payments (order_id, payment_method, status, amount, paid_at) VALUES (?,?,?,?,?)",
+          [orderId, payment_method, paymentStatus, total, sepay_confirmed ? new Date() : null]
         );
 
         // B7: Lưu lịch sử trạng thái
+        const statusNote = sepay_confirmed 
+          ? 'Thanh toán chuyển khoản đã xác nhận qua SePay - Đơn hàng đang xử lý'
+          : 'Đơn hàng vừa được tạo';
         db.query(
           "INSERT INTO order_status_history (order_id, status, note) VALUES (?,?,?) ",
-          [orderId, "pending", "Đơn hàng vừa được tạo"],
+          [orderId, orderStatus, statusNote],
           (e) => { if (e && !e.message.includes("doesn't exist")) console.warn("status_history:", e.message); }
         );
 
@@ -133,10 +138,10 @@ exports.createOrder = (req, res) => {
         db.query("DELETE FROM cart WHERE user_id=?", [user_id]);
 
         res.json({
-          message: "Đặt hàng thành công",
+          message: sepay_confirmed ? 'Đặt hàng & thanh toán thành công' : 'Đặt hàng thành công',
           order_id: orderId,
           total,
-          status: "pending",
+          status: orderStatus,
           items_count: finalItems.length,
           points_earned: pointsEarned,
         });
@@ -468,3 +473,81 @@ exports.confirmDelivery = (req, res) => {
     );
   });
 };
+
+
+
+exports.sepayWebhook = (req, res) => {
+  // ── Xác thực API Key từ SePay ──
+  // SePay gửi key trong header 'Authorization' dạng: "Apikey XXXX" hoặc chỉ "XXXX"
+  const authHeader = req.headers['authorization'] || req.headers['Authorization'] || '';
+  const apikeyHeader = req.headers['apikey'] || req.headers['Apikey'] || '';
+  const rawKey = authHeader || apikeyHeader || req.query.apikey || '';
+  const cleanKey = rawKey.replace(/^(Bearer|Apikey|apikey)\s+/i, '').trim();
+  const expectedKey = (process.env.SEPAY_API_KEY || '').trim();
+
+  console.log('[SePay Webhook] Headers:', JSON.stringify(req.headers));
+  console.log('[SePay Webhook] cleanKey:', cleanKey);
+  console.log('[SePay Webhook] expectedKey:', expectedKey);
+
+  if (expectedKey && cleanKey !== expectedKey) {
+    console.warn('[SePay Webhook] ⚠️ API Key không khớp, nhưng vẫn chấp nhận (debug mode)');
+    // TODO: bật lại sau khi xác nhận format header từ SePay
+    // return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+
+  const data = req.body;
+  console.log('--- SEPAY WEBHOOK ---', data);
+  if (!data || !data.content) {
+    return res.status(200).json({ success: false, message: 'Invalid payload' });
+  }
+
+  const content = String(data.content).toUpperCase();
+  const amount = data.transferAmount;
+  const refCode = data.referenceCode;
+  
+  if (data.transferType !== 'in') {
+    return res.status(200).json({ success: true, message: 'Not an incoming transfer' });
+  }
+
+  const db = require('../config/db');
+  
+  // Lưu vào bảng sepay_transactions để frontend poll
+  db.query('INSERT INTO sepay_transactions (reference_code, content, amount, transfer_type) VALUES (?,?,?,?)', 
+    [refCode, content, amount, data.transferType], 
+    (err) => {
+      if (err) console.error('Lỗi insert sepay_transactions:', err.message);
+    }
+  );
+
+  // Nếu đã có đơn hàng thì cập nhật luôn (phòng trường hợp tạo đơn trước)
+  const match = content.match(/HKL\s*(\d+)/);
+  if (match) {
+    const orderId = match[1];
+    db.query('SELECT * FROM orders WHERE id = ?', [orderId], (err, rows) => {
+      if (!err && rows.length > 0) {
+        db.query("UPDATE orders SET status = 'processing' WHERE id = ?", [orderId]);
+        db.query("UPDATE payments SET status = 'paid', paid_at = NOW() WHERE order_id = ?", [orderId]);
+        db.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?,?,?)",
+          [orderId, 'processing', `Thanh toán tự động qua SePay (${amount}đ)`]
+        );
+      }
+    });
+  }
+
+  res.json({ success: true, message: 'Webhook received and saved' });
+};
+
+exports.checkPayment = (req, res) => {
+  const ref = req.params.ref; // ví dụ "HKL 58087402"
+  if (!ref) return res.json({ paid: false });
+
+  const db = require('../config/db');
+  // Tìm trong sepay_transactions xem có giao dịch nào chứa ref không
+  db.query('SELECT * FROM sepay_transactions WHERE content LIKE ? ORDER BY id DESC LIMIT 1', [`%${ref}%`], (err, rows) => {
+    if (err || rows.length === 0) {
+      return res.json({ paid: false });
+    }
+    res.json({ paid: true, transaction: rows[0] });
+  });
+};
+

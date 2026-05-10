@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, createContext, useContext, useEffect } from 'react';
-import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import { type Product, type CartItem, type User, type Order, type Review, SAMPLE_REVIEWS } from './types';
 import Navbar from './components/Navbar';
 import LoginModal from './components/LoginModal';
@@ -19,15 +19,110 @@ import OrderTracking from './pages/OrderTracking';
 import SupportChat from './pages/SupportChat';
 import SupportReviews from './pages/SupportReviews';
 import WarrantyPage from './pages/WarrantyPage';
+import About from './pages/About';
+import Careers from './pages/Careers';
+import Partnership from './pages/Partnership';
+import PolicyPage from './pages/PolicyPage';
+import TechNews from './pages/TechNews';
+import TrackOrderInput from './pages/TrackOrderInput';
 import { orderApi, authApi, getBaseUrl, accessoryApi } from './components/api';
 import { useRealtimeEvents } from './hooks/useRealtimeEvents';
 import SupportRoute from './components/SupportRoute';
+/* ══════════════════════════════════════
+   INITIAL LOADER
+   ══════════════════════════════════════ */
+function InitialLoader() {
+  const { productsLoading, productsError } = useApp();
+  const [fade, setFade] = useState(false);
+  const [removed, setRemoved] = useState(false);
+  const [minTimePassed, setMinTimePassed] = useState(false);
+
+  useEffect(() => {
+    // Đảm bảo loader hiện ít nhất 600ms để không bị nháy giật
+    const timer = setTimeout(() => setMinTimePassed(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    // Nếu ĐÃ TẢI XONG (productsLoading = false) 
+    // VÀ KHÔNG LỖI (productsError = null) 
+    // VÀ đã qua 600ms -> bắt đầu hiệu ứng fade out
+    if (!productsLoading && !productsError && minTimePassed) {
+      setFade(true);
+      const timer = setTimeout(() => setRemoved(true), 400);
+      return () => clearTimeout(timer);
+    }
+    // Nếu có lỗi (productsError) -> Sẽ không bao giờ gọi setFade(true) -> Loader hiện quài luôn
+  }, [productsLoading, productsError, minTimePassed]);
+
+  if (removed) return null;
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 999999,
+      background: 'rgba(0, 0, 0, 0.4)',
+      backdropFilter: 'blur(16px)',
+      WebkitBackdropFilter: 'blur(16px)',
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+      opacity: fade ? 0 : 1, transition: 'opacity 0.4s ease',
+      pointerEvents: 'none'
+    }}>
+      <style>{`
+        @keyframes init-pulse {
+          0% { transform: scale(0.9); opacity: 0.5; }
+          50% { transform: scale(1.05); opacity: 1; }
+          100% { transform: scale(0.9); opacity: 0.5; }
+        }
+      `}</style>
+      <div style={{
+        width: 64, height: 64, borderRadius: 16,
+        background: '#fff',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 10px 30px rgba(220,38,38,0.2)',
+        animation: 'init-pulse 1s infinite ease-in-out',
+        marginBottom: 20
+      }}>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7.5V16.5L12 22L22 16.5V7.5L12 2Z" stroke="url(#initGrad1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M12 22V12" stroke="url(#initGrad2)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M22 7.5L12 12L2 7.5" stroke="url(#initGrad3)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <defs>
+            <linearGradient id="initGrad1" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#b91c1c"/><stop offset="1" stopColor="#ef4444"/>
+            </linearGradient>
+            <linearGradient id="initGrad2" x1="12" y1="12" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#dc2626"/><stop offset="1" stopColor="#b91c1c"/>
+            </linearGradient>
+            <linearGradient id="initGrad3" x1="2" y1="7.5" x2="22" y2="7.5" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#ef4444"/><stop offset="1" stopColor="#f87171"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div style={{ 
+        fontWeight: 900, fontSize: 28, letterSpacing: 1,
+        background: 'linear-gradient(135deg, #dc2626, #ea580c)',
+        WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+      }}>HKL STORE</div>
+      {productsError && (
+        <div style={{ 
+          marginTop: 16, fontSize: 13, fontWeight: 600, color: '#ef4444', 
+          background: 'rgba(255,255,255,0.95)', padding: '6px 14px', borderRadius: 20,
+          boxShadow: '0 4px 12px rgba(239,68,68,0.2)'
+        }}>
+          ⚠️ Đang chờ kết nối Database...
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ══════════════════════════════════════
    APP CONTEXT
    ══════════════════════════════════════ */
 interface Notification {
   msg: string;
-  type: 'success' | 'error' | 'warning';
+  type: 'success' | 'error' | 'warning' | 'info';
 }
 
 interface ContextValue {
@@ -55,7 +150,7 @@ interface ContextValue {
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
   productsLoading: boolean;
   productsError: string | null;
-  notify: (msg: string, type?: 'success' | 'error' | 'warning') => void;
+  notify: (msg: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
   searchHistory: string[];
   addSearchHistory: (q: string) => void;
   loginOpen: boolean;
@@ -146,25 +241,30 @@ function Footer() {
           </div>
           <div>
             <h4 style={{ fontSize: 14, fontWeight: 700, marginBottom: 14, color: '#f59e0b' }}>Về chúng tôi</h4>
-            {['Giới thiệu công ty', 'Tuyển dụng', 'Liên hệ hợp tác kinh doanh', 'Chính sách bảo mật', 'Tin tức công nghệ'].map(i => (
-              <div key={i} style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 10, cursor: 'pointer', transition: 'color 0.2s' }}
-                onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>{i}</div>
-            ))}
+            <Link to="/about" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Giới thiệu công ty</Link>
+            <Link to="/careers" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Tuyển dụng</Link>
+            <Link to="/partnership" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Liên hệ hợp tác kinh doanh</Link>
+            <Link to="/privacy" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Chính sách bảo mật</Link>
+            <Link to="/news" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Tin tức công nghệ</Link>
           </div>
           <div>
             <h4 style={{ fontSize: 14, fontWeight: 700, marginBottom: 14, color: '#f59e0b' }}>Chính sách</h4>
-            {['Chính sách bảo hành', 'Chính sách đổi trả', 'Chính sách vận chuyển', 'Chính sách trả góp', 'Chính sách bảo mật thông tin'].map(i => (
-              <div key={i} style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 10, cursor: 'pointer', transition: 'color 0.2s' }}
-                onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>{i}</div>
-            ))}
+            <Link to="/warranty" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Chính sách bảo hành</Link>
+            <Link to="/return-policy" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Chính sách đổi trả</Link>
+            <Link to="/shipping-policy" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Chính sách vận chuyển</Link>
+            <Link to="/installment-policy" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Chính sách trả góp</Link>
+            <Link to="/privacy" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Chính sách bảo mật thông tin</Link>
           </div>
           <div>
             <h4 style={{ fontSize: 14, fontWeight: 700, marginBottom: 14, color: '#f59e0b' }}>Hỗ trợ khách hàng</h4>
-            {['Hướng dẫn mua hàng online', 'Tra cứu đơn hàng', 'Hướng dẫn thanh toán', 'Tra cứu bảo hành'].map(i => (
-              <div key={i} style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 10, cursor: 'pointer' }}>{i}</div>
-            ))}
+            <Link to="/shopping-guide" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Hướng dẫn mua hàng online</Link>
+            <Link to="/track" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Tra cứu đơn hàng</Link>
+            <Link to="/payment-guide" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Hướng dẫn thanh toán</Link>
+            <Link to="/warranty" style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', marginBottom: 10, transition: 'color 0.2s' }} onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')} onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>Tra cứu bảo hành</Link>
             <div style={{ marginTop: 14, padding: '12px 16px', background: 'rgba(255,255,255,0.06)', borderRadius: 10 }}>
               <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>Hotline hỗ trợ</div>
               <div style={{ fontSize: 18, fontWeight: 800, color: '#f59e0b' }}>1800 2607</div>
@@ -194,8 +294,8 @@ function Footer() {
    NOTIFICATION TOAST
    ══════════════════════════════════════ */
 function Toast({ notification }: { notification: Notification }) {
-  const bgMap = { success: 'var(--primary)', error: '#ef4444', warning: '#f59e0b' };
-  const iconMap = { success: '✓', error: '✕', warning: '⚠' };
+  const bgMap = { success: 'var(--primary)', error: '#ef4444', warning: '#f59e0b', info: '#3b82f6' };
+  const iconMap = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
   return (
     <div className="toast" style={{ background: bgMap[notification.type] }}>
       <span style={{ fontSize: 16 }}>{iconMap[notification.type]}</span>
@@ -321,17 +421,27 @@ export default function App() {
       return map[(raw || '').toLowerCase()] || (raw || '').toLowerCase().replace(/\s+/g,'');
     };
 
-    // Category name → slug
+    // Category name → slug (hỗ trợ dấu tiếng Việt + không dấu)
     const normCat = (raw: string): string => {
       const r = (raw || '').toLowerCase();
-      if (r.includes('thoai') || r.includes('dien thoai')) return 'phone';
-      if (r.includes('laptop'))    return 'laptop';
-      if (r.includes('camera'))    return 'camera';
-      if (r.includes('kien') || r.includes('phu')) return 'accessory';
-      if (r.includes('nghe'))      return 'audio';
-      if (r.includes('tablet') || r.includes('bang')) return 'tablet';
-      if (r.includes('ho') || r.includes('watch'))    return 'watch';
-      if (r.includes('pc') || r.includes('man hinh')) return 'pc';
+      // Bỏ dấu tiếng Việt để so sánh chính xác
+      const noDiacritics = r.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+      // Phone: "điện thoại" / "dien thoai" / "phone"
+      if (noDiacritics.includes('dien thoai') || noDiacritics.includes('phone') || r.includes('thoại') || r.includes('điện thoại')) return 'phone';
+      // Laptop
+      if (noDiacritics.includes('laptop')) return 'laptop';
+      // Tablet: "máy tính bảng" / "tablet"
+      if (noDiacritics.includes('tablet') || noDiacritics.includes('may tinh bang') || r.includes('bảng')) return 'tablet';
+      // Camera
+      if (noDiacritics.includes('camera') || noDiacritics.includes('flycam')) return 'camera';
+      // Audio: "tai nghe" / "âm thanh" / "audio"  
+      if (noDiacritics.includes('tai nghe') || noDiacritics.includes('am thanh') || noDiacritics.includes('audio') || r.includes('nghe') || r.includes('âm thanh')) return 'audio';
+      // Watch: "đồng hồ" / "watch" / "smartwatch"
+      if (noDiacritics.includes('dong ho') || noDiacritics.includes('watch') || r.includes('đồng hồ')) return 'watch';
+      // PC & Monitor: "pc" / "màn hình"
+      if (noDiacritics.includes('man hinh') || noDiacritics.includes('pc') || r.includes('màn hình')) return 'pc';
+      // Accessory: "phụ kiện"
+      if (noDiacritics.includes('phu kien') || noDiacritics.includes('accessory') || r.includes('phụ kiện')) return 'accessory';
       return 'accessory';
     };
 
@@ -498,6 +608,7 @@ export default function App() {
             total: Number(o.total_price),
             status: o.status as any,
             payment: o.payment_method || 'Thanh toán',
+            payment_status: o.payment_status || 'pending',
             address: o.shipping_address
           }));
           setOrders(mappedOrders);
@@ -532,7 +643,7 @@ export default function App() {
   // Scroll to top on route change
   useEffect(() => { window.scrollTo({ top: 0 }); }, [location.pathname]);
 
-  const notify = useCallback((msg: string, type: 'success' | 'error' | 'warning' = 'success') => {
+  const notify = useCallback((msg: string, type: 'success' | 'error' | 'warning' | 'info' = 'success') => {
     setNotification({ msg, type });
     setTimeout(() => setNotification(null), 3000);
   }, []);
@@ -660,8 +771,15 @@ export default function App() {
     onNotify: notify,
   });
 
+  const computedUser = useMemo(() => {
+    if (!user) return null;
+    if (user.role === 'admin' || user.role === 'support') return user;
+    const computedRank = (user.points || 0) >= 1000 ? 'HKL-VIP' : 'HKL-Member';
+    return { ...user, rank: computedRank };
+  }, [user]);
+
   const ctx: ContextValue = {
-    theme, toggleTheme, user, setUser,
+    theme, toggleTheme, user: computedUser as User, setUser,
     cart, addToCart, removeFromCart, updateCartQty, clearCart, cartTotal, cartCount,
     favorites, toggleFavorite, isFavorite,
     orders, addOrder, updateOrderStatus, fetchOrders,
@@ -678,6 +796,7 @@ export default function App() {
 
   return (
     <AppContext.Provider value={ctx}>
+      <InitialLoader />
       {notification && <Toast notification={notification} />}
 
       {/* ✅ Modal thông báo khóa tài khoản / mất kết nối */}
@@ -789,6 +908,17 @@ export default function App() {
               <Route path="/payment" element={<Payment />} />
               <Route path="/profile" element={<UserProfile />} />
               <Route path="/warranty" element={<WarrantyPage />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/careers" element={<Careers />} />
+              <Route path="/partnership" element={<Partnership />} />
+              <Route path="/news" element={<TechNews />} />
+              <Route path="/privacy" element={<PolicyPage />} />
+              <Route path="/return-policy" element={<PolicyPage />} />
+              <Route path="/shipping-policy" element={<PolicyPage />} />
+              <Route path="/installment-policy" element={<PolicyPage />} />
+              <Route path="/shopping-guide" element={<PolicyPage />} />
+              <Route path="/payment-guide" element={<PolicyPage />} />
+              <Route path="/track" element={<TrackOrderInput />} />
               <Route path="/track/:orderId" element={<OrderTracking />} />
               <Route path="/oauth-success" element={<OAuthSuccess />} />
               <Route path="/reset-password" element={<ResetPassword />} />

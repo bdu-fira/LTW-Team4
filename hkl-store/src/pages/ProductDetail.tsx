@@ -63,13 +63,20 @@ function mapApiProduct(p: any, index = 0): Product {
   };
   const normCat = (raw: string) => {
     const r = (raw || '').toLowerCase();
-    if (r.includes('thoai') || r.includes('dien thoai')) return 'phone';
-    if (r.includes('laptop'))    return 'laptop';
-    if (r.includes('tablet') || r.includes('bang')) return 'tablet';
-    if (r.includes('nghe'))      return 'audio';
-    if (r.includes('ho') || r.includes('watch'))    return 'watch';
-    if (r.includes('camera'))    return 'camera';
-    if (r.includes('pc') || r.includes('man hinh')) return 'pc';
+    // Điện thoại — cả có dấu lẫn không dấu
+    if (r.includes('thoại') || r.includes('thoai') || r.includes('điện thoại') || r === 'phone') return 'phone';
+    // Laptop
+    if (r.includes('laptop')) return 'laptop';
+    // Tablet / máy tính bảng
+    if (r.includes('tablet') || r.includes('bảng') || r.includes('bang')) return 'tablet';
+    // Tai nghe / audio
+    if (r.includes('tai nghe') || r.includes('nghe') || r.includes('audio')) return 'audio';
+    // Đồng hồ
+    if (r.includes('đồng hồ') || r.includes('dong ho') || r.includes('watch')) return 'watch';
+    // Camera
+    if (r.includes('camera')) return 'camera';
+    // Màn hình / PC
+    if (r.includes('màn hình') || r.includes('man hinh') || r.includes(' pc') || r === 'pc') return 'pc';
     return 'accessory';
   };
 
@@ -174,6 +181,9 @@ function mapApiProduct(p: any, index = 0): Product {
     return found.length > 0 ? found : ['Đen', 'Trắng', 'Xanh', 'Bạc'];
   })();
 
+  const specsObjForPromo = p.specs ? (typeof p.specs === 'string' ? (() => { try { return JSON.parse(p.specs); } catch { return {}; } })() : p.specs) : {};
+  const customPromo = p.promotion || p.custom_promo || specsObjForPromo['Khuyến mãi'] || specsObjForPromo['Khuyen mai'] || null;
+
   return {
     id: p.id,
     name: p.name,
@@ -194,6 +204,7 @@ function mapApiProduct(p: any, index = 0): Product {
     isHot: index % 5 === 0,
     isNew: index % 4 === 0,
     isSale: hasDiscount || discPct > 0,
+    customPromo,
     salePercent: hasDiscount
       ? discPct || Math.round((1 - salePrice! / origPrice) * 100)
       : undefined,
@@ -319,22 +330,17 @@ export default function ProductDetail() {
     return () => clearInterval(timer);
   }, [id]);
 
-  /* ✅ Fetch phụ kiện theo sản phẩm — lấy từ context products */
+  /* ✅ Fetch phụ kiện theo sản phẩm — CHỈ hiện phụ kiện đã gắn cho sản phẩm này */
   useEffect(() => {
     if (!id) return;
+    setAccessories([]); // reset khi chuyển sản phẩm
     accessoryApi.getByProduct(Number(id)).then(({ data }) => {
       if (Array.isArray(data) && data.length > 0) {
-        setAccessories(data);
-      } else {
-        // Fallback: lấy tất cả phụ kiện active
-        accessoryApi.getAll().then(({ data: all }) => {
-          if (Array.isArray(all)) setAccessories(all.filter((a: any) => a.is_active !== 0));
-        });
+        setAccessories(data.filter((a: any) => a.is_active !== 0));
       }
+      // Không fallback lấy tất cả — chỉ hiện phụ kiện được gắn riêng cho sản phẩm
     }).catch(() => {
-      accessoryApi.getAll().then(({ data: all }) => {
-        if (Array.isArray(all)) setAccessories(all.filter((a: any) => a.is_active !== 0));
-      }).catch(() => {});
+      // Lỗi API thì để trống, không hiện phụ kiện lung tung
     });
   }, [id]);
 
@@ -544,11 +550,38 @@ export default function ProductDetail() {
   // Màu đang chọn
   const selectedColorName = product.colors[selColor] || product.colors[0] || '';
 
+  const getDynamicPromoText = () => {
+    if ((product as any).customPromo) {
+      return { bold: 'Ưu đãi độc quyền', text: ` – ${(product as any).customPromo}` };
+    }
+    const cat = (product.category || '').toLowerCase();
+    if (cat === 'phone') return { bold: 'Giảm 1.000.000đ', text: ' khi mua kèm Đồng hồ thông minh hoặc Tai nghe' };
+    if (cat === 'laptop' || cat === 'pc') return { bold: 'Tặng Balo chính hãng', text: ' & Giảm thêm 500k khi mua kèm Chuột không dây' };
+    if (cat === 'camera') return { bold: 'Tặng thẻ nhớ 64GB', text: ' & Giảm 30% khi mua kèm phụ kiện Camera' };
+    if (cat === 'watch') return { bold: 'Giảm 500.000đ', text: ' khi mua kèm Điện thoại smartphone' };
+    if (cat === 'audio') return { bold: 'Tặng 3 tháng Spotify', text: ' & Giảm 10% khi mua kèm Ốp bảo vệ tai nghe' };
+    return { bold: 'Giảm đến 20%', text: ' khi mua kèm các phụ kiện công nghệ khác' };
+  };
+
+  const dynamicPromo = getDynamicPromoText();
+
   const promos = [
-    { icon: '🎁', bold: 'Giảm 1.000.000đ', text: ' khi mua kèm Apple Watch, khám phá ưu đãi ngay', link: true },
-    { icon: '💳', bold: 'Trả góp 0%', text: ' qua Visa/Mastercard – đến 12 tháng không lãi',  link: true },
-    { icon: '📱', bold: 'Thu cũ đổi mới', text: ' – giảm thêm đến 2.000.000đ khi đổi máy cũ',  link: true },
-    { icon: '🛡️', bold: 'Bảo hành chính hãng', text: ' 12 tháng tại tất cả cửa hàng HKL',   link: false },
+    { 
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="14" rx="2"></rect><path d="M12 5a3 3 0 1 0-3 3"></path><path d="M15 8a3 3 0 1 0-3-3"></path><path d="M12 8v14"></path><path d="M3 15h18"></path></svg>, 
+      bold: dynamicPromo.bold, text: dynamicPromo.text, link: true 
+    },
+    { 
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>, 
+      bold: 'Trả góp 0%', text: ' qua Visa/Mastercard – đến 12 tháng không lãi', link: true 
+    },
+    { 
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>, 
+      bold: 'Thu cũ đổi mới', text: ' – giảm thêm đến 2.000.000đ khi đổi máy cũ', link: true 
+    },
+    { 
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>, 
+      bold: 'Bảo hành chính hãng', text: ' 12 tháng tại tất cả cửa hàng HKL', link: false 
+    },
   ];
 
   const commits = [
@@ -703,6 +736,11 @@ export default function ProductDetail() {
         .pd-thumb-v img { width:82%; height:82%; object-fit:contain; mix-blend-mode:darken; transition:transform .2s; }
         .pd-thumb-v:hover img { transform:scale(1.08); }
         .pd-thumb-v.on { border-color:var(--primary); box-shadow:0 0 0 3px rgba(215,0,24,.12), 0 4px 16px rgba(215,0,24,.18); }
+        /* On mobile: gallery column + thumbnails go below main image */
+        @media (max-width:960px) {
+          .pd-gallery { flex-direction:column-reverse !important; }
+          .pd-thumbs-v { order:2; }
+        }
         .pd-thumb-v.on::after { content:''; position:absolute; left:0; top:0; right:0; bottom:0; border-radius:10px; background:rgba(215,0,24,.04); }
         .pd-thumb-v-video {
           width:100%; height:100%;
@@ -713,7 +751,7 @@ export default function ProductDetail() {
         .pd-thumb-v-video span { font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
 
         /* Main image area */
-        .pd-img-wrap { flex:1; position:relative; min-width:0; }
+        .pd-img-wrap { flex:1; position:relative; min-width:0; overflow:visible; }
         .pd-img-main {
           width:100%; border-radius:20px;
           border:1.5px solid var(--border);
@@ -793,6 +831,10 @@ export default function ProductDetail() {
         .pd-img-nav.prev { left:-18px; }
         .pd-img-nav.next { right:-18px; }
         .pd-img-nav:disabled { opacity:.3; cursor:default; }
+        @media (max-width:768px) {
+          .pd-img-nav.prev { left:8px; }
+          .pd-img-nav.next { right:8px; }
+        }
 
         /* Dot indicators */
         .pd-dots { display:flex; gap:6px; justify-content:center; margin-top:14px; }
@@ -850,6 +892,10 @@ export default function ProductDetail() {
         .pd-promo-row + .pd-promo-row { border-top:1px dashed var(--border); }
 
         /* CTA Buttons */
+        .pd-cta-group { display:flex; gap:10px; }
+        @media (max-width:480px) {
+          .pd-cta-group { gap:8px; }
+        }
         .pd-cta-cart {
           flex:1; padding:15px; border-radius:14px;
           border:2px solid var(--primary); background:var(--primary-bg);
@@ -893,18 +939,55 @@ export default function ProductDetail() {
 
         /* Responsive */
         @media (max-width:960px) {
-          .pd-grid { grid-template-columns:1fr; gap:22px; }
-          .pd-panel { position:static; }
-          .pd-thumbs-v { flex-direction:row; width:auto; flex-wrap:nowrap; overflow-x:auto; }
-          .pd-thumbs-v::-webkit-scrollbar { display:none; }
-          .pd-gallery { flex-direction:column; }
-          .pd-thumb-v { width:64px; height:64px; }
+          .pd-grid { display:flex !important; flex-direction:column !important; gap:22px !important; }
+          .pd-panel { position:static !important; width:100% !important; }
+          .pd-thumbs-v { flex-direction:row !important; width:100% !important; flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none !important; }
+          .pd-thumbs-v::-webkit-scrollbar { display:none !important; }
+          .pd-gallery { flex-direction:column-reverse !important; width:100% !important; }
+          .pd-thumb-v { width:64px !important; height:64px !important; }
+          .pd-commit-grid { grid-template-columns:repeat(2,1fr) !important; }
+        }
+        @media (max-width:768px) {
+          .pd { padding:14px 12px 60px; }
+          .pd-bc { font-size:11px; margin-bottom:16px; }
+          .pd-panel-inner { padding:20px 16px; }
+          .pd-price-main { font-size:28px; }
+          .pd-img-main { border-radius:16px; }
+          .pd-img-nav.prev { left:6px; }
+          .pd-img-nav.next { right:6px; }
+          .pd-tabs { border-radius:12px; padding:4px; }
+          .pd-tab { padding:9px 16px; font-size:12px; }
+          .pd-spec-k { width:130px; font-size:11px; }
+          .pd-trust { grid-template-columns:1fr 1fr 1fr; gap:8px; }
+          .pd-promo { padding:12px 14px; }
         }
         @media (max-width:640px) {
-          .pd { padding:12px 12px 56px; }
-          .pd-panel-inner { padding:18px 16px; }
-          .pd-price-main { font-size:28px; }
-          .pd-img-main { min-height:300px; }
+          .pd { padding:12px 14px 56px; }
+          .pd-panel-inner { padding:16px 14px; }
+          .pd-price-main { font-size:26px; }
+          .pd-img-main { min-height:260px; border-radius:14px; }
+          .pd-commit-grid { grid-template-columns:1fr; gap:10px; }
+          .pd-trust { grid-template-columns:1fr; gap:6px; }
+          .pd-trust-item { flex-direction:row; padding:10px 14px; text-align:left; }
+          .pd-cta-cart, .pd-cta-buy { font-size:13px; padding:13px; border-radius:12px; }
+          .pd-spec { flex-direction:column; gap:4px; padding:10px 14px; }
+          .pd-spec-k { width:100%; }
+          .pd-badges { top:10px; left:10px; }
+          .pd-fav-btn { top:10px; right:10px; }
+          .pd-bc { overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; -ms-overflow-style:none; }
+          .pd-bc::-webkit-scrollbar { display:none; }
+          .pd-bc span { white-space:nowrap; flex-shrink:0; }
+        }
+        @media (max-width:480px) {
+          .pd { padding:10px 10px 50px; }
+          .pd-bc { font-size:10px; }
+          .pd-price-main { font-size:24px; }
+          .pd-panel-inner { padding:14px 12px; }
+          .pd-thumb-v { width:52px !important; height:52px !important; }
+          .pd-tab { padding:8px 12px; font-size:11px; }
+          .pd-chip { padding:8px 12px; font-size:12px; }
+          .pd-promo { padding:10px 12px; }
+          .pd-promo-row { gap:8px; padding:6px 0; }
         }
 
         /* ── Uiverse Star Rating ── */
@@ -958,7 +1041,21 @@ export default function ProductDetail() {
           <ChevronRight size={11} />
           <span className="pd-bc-link" onClick={() => navigate('/category')}>Sản phẩm</span>
           <ChevronRight size={11} />
-          <span className="pd-bc-link" onClick={() => navigate(`/category?cat=${product.category}`)}>{product.category}</span>
+          <span className="pd-bc-link" onClick={() => navigate(`/category?cat=${product.category}`)}>
+            {(() => {
+              switch ((product.category || '').toLowerCase()) {
+                case 'phone': return 'Điện thoại';
+                case 'laptop': return 'Laptop';
+                case 'tablet': return 'Máy tính bảng';
+                case 'audio': return 'Âm thanh';
+                case 'watch': return 'Đồng hồ';
+                case 'pc': return 'Máy tính để bàn';
+                case 'camera': return 'Máy ảnh';
+                case 'accessory': return 'Phụ kiện';
+                default: return product.category;
+              }
+            })()}
+          </span>
           <ChevronRight size={11} />
           <span style={{ color:'var(--text)', fontWeight:700, maxWidth:280, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{product.name}</span>
         </nav>
@@ -1033,13 +1130,13 @@ export default function ProductDetail() {
                     <div className="pd-video-main">
                       {isEmbedVideo(currentMedia.src) ? (
                         <iframe
-                          src={currentMedia.src}
+                          src={currentMedia.src + (currentMedia.src.includes('?') ? '&' : '?') + 'autoplay=1&mute=1'}
                           title={`${product.name} video`}
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                           allowFullScreen
                         />
                       ) : (
-                        <video controls playsInline preload="metadata" poster={currentMedia.thumb}>
+                        <video controls autoPlay muted playsInline preload="metadata" poster={currentMedia.thumb}>
                           <source src={currentMedia.src} />
                         </video>
                       )}
@@ -1078,9 +1175,18 @@ export default function ProductDetail() {
             {/* Trust badges */}
             <div className="pd-trust">
               {[
-                { icon:'✅', label:'Hàng chính hãng', sub:'Bảo đảm 100%' },
-                { icon:'🚚', label:'Giao nhanh 2–4h', sub:'Nội thành' },
-                { icon:'🔄', label:'Đổi trả 30 ngày', sub:'Hoàn tiền đủ' },
+                { 
+                  icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>, 
+                  label: 'Hàng chính hãng', sub: 'Bảo đảm 100%' 
+                },
+                { 
+                  icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>, 
+                  label: 'Giao nhanh 2–4h', sub: 'Nội thành' 
+                },
+                { 
+                  icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v6h6"></path><path d="M21 12A9 9 0 0 0 6 5.3L3 8"></path><path d="M21 22v-6h-6"></path><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"></path></svg>, 
+                  label: 'Đổi trả 30 ngày', sub: 'Hoàn tiền đủ' 
+                },
               ].map(c => (
                 <div key={c.label} className="pd-trust-item">
                   <span style={{ fontSize:24 }}>{c.icon}</span>
@@ -1243,7 +1349,7 @@ export default function ProductDetail() {
                     <span style={{ fontSize: 16, flexShrink: 0, marginTop: 2 }}>{p.icon}</span>
                     <span style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--text)' }}>
                       <b>{p.bold}</b>{p.text}
-                      {p.link && <span style={{ color: 'var(--primary)', fontWeight: 700, cursor: 'pointer', marginLeft: 4 }}>xem chi tiết →</span>}
+                      {p.link && <span style={{ color: 'var(--primary)', fontWeight: 700, cursor: 'pointer', marginLeft: 4 }} onClick={() => notify('Vui lòng chat với nhân viên hỗ trợ để biết thêm chi tiết về chương trình khuyến mãi này.', 'info')}>xem chi tiết →</span>}
                     </span>
                   </div>
                 ))}
@@ -1304,7 +1410,7 @@ export default function ProductDetail() {
                 const currentStock = liveStock !== null ? liveStock : (product.stock ?? 99);
                 const isOutOfStock = currentStock === 0;
                 return (
-                  <div style={{ display: 'flex', gap: 10 }}>
+                  <div className="pd-cta-group">
                     <button
                       className="pd-cta-cart"
                       disabled={isOutOfStock}

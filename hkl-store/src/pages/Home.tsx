@@ -156,7 +156,7 @@ export function ProductCard({ product, animDelay = 0 }: { product: Product; anim
 }
 
 /* ── Section Header ── */
-function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+function SectionHeader({ title, action, onAction }: { title: React.ReactNode; action?: string; onAction?: () => void }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -497,6 +497,7 @@ function WeekendHotSale({ products }: { products: Product[] }) {
         .fs-all-btn:hover { background:#FF1744; color:#fff; transform:translateY(-2px); box-shadow:0 10px 25px rgba(255,23,68,0.25); }
 
         /* ── Responsive ── */
+        /* ── Responsive ── */
         @media (max-width: 1200px) {
           .fs-body { flex-direction: column; }
           .fs-feat { width: 100%; display: grid; grid-template-columns: 360px 1fr; }
@@ -504,18 +505,35 @@ function WeekendHotSale({ products }: { products: Product[] }) {
         }
         @media (max-width: 900px) {
           .fs-feat { grid-template-columns: 1fr; }
-          .fs-grid { grid-template-columns: 1fr; }
-          .fs-header { flex-direction: column; padding: 24px; gap: 16px; text-align: center; }
-          .fs-title { justify-content: center; }
+          .fs-grid { grid-template-columns: repeat(2, 1fr); }
+          .fs-header { flex-direction: column; padding: 20px 16px; gap: 14px; text-align: center; }
+          .fs-title-group { flex-direction: column; gap: 8px; }
         }
         @media (max-width: 600px) {
-          .fs-label-main { font-size: 24px; }
-          .fs-timer { padding: 8px 16px; gap: 8px; }
+          .fs-wrap { border-radius: 16px; margin: 0 10px; }
+          .fs-label-main { font-size: 22px; flex-direction: column; gap: 0; line-height: 1.2; }
+          .fs-label-main span { font-size: 24px; }
+          .fs-label-sub { font-size: 12px; }
+          
+          .fs-timer { padding: 8px 16px; gap: 8px; flex-direction: column; border-radius: 16px; }
+          .fs-timer-label { font-size: 11px; }
+          .fs-timer-blocks { gap: 4px; }
           .fs-tb-val { min-width: 32px; font-size: 16px; padding: 6px; }
-          .fs-body { padding: 20px; }
-          .fs-card { flex-direction: column; text-align: center; gap: 12px; }
-          .fs-card-body { align-items: center; }
-          .fs-card-prog-bg { width: 100%; }
+          
+          .fs-body { padding: 16px; gap: 16px; }
+          .fs-feat-img-area { padding: 30px 20px 10px; min-height: 220px; }
+          .fs-feat-img { max-height: 180px; }
+          .fs-feat-info { padding: 16px; }
+          .fs-feat-price { font-size: 22px; }
+          .fs-feat-btn { font-size: 14px; padding: 12px 0; border-radius: 12px; }
+          
+          .fs-grid { gap: 12px; }
+          .fs-card { flex-direction: column; text-align: left; gap: 10px; padding: 12px; border-radius: 14px; }
+          .fs-card-img-col { width: 100%; height: 110px; }
+          .fs-card-name { font-size: 13px; margin-bottom: 8px; }
+          .fs-card-price { font-size: 16px; }
+          .fs-card-old { font-size: 12px; }
+          .fs-card-tag { padding: 4px 6px; font-size: 9px; margin-bottom: 6px; }
         }
       `}</style>
 
@@ -1284,7 +1302,6 @@ function CelebBanner() {
         </div>
       ))}
 
-      {/* ── Badge top-left ── */}
       <div style={{
         position: 'absolute', top: 12, left: 12, zIndex: 10,
         background: 'linear-gradient(135deg, #f59e0b, #f97316)',
@@ -1294,7 +1311,9 @@ function CelebBanner() {
         boxShadow: '0 4px 14px rgba(245,158,11,0.6)',
         display: 'flex', alignItems: 'center', gap: 5,
       }}>
-        <span>⭐</span> Đại sứ TH
+        <span style={{ display: 'flex', alignItems: 'center' }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+        </span> Đại sứ TH
       </div>
 
       {/* ── Counter top-right ── */}
@@ -1528,7 +1547,7 @@ export default function Home() {
           </div>
 
           {/* Cột phải: banner đại sứ + cam kết */}
-          <div style={{ flex: '0 0 34%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10, alignSelf: 'stretch' }}>
+          <div className="banner-section-right" style={{ flex: '0 0 34%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10, alignSelf: 'stretch' }}>
             <CelebBanner />
 
             {/* Mini trust card — lấp đầy khoảng trống */}
@@ -1549,21 +1568,33 @@ export default function Home() {
                 Cam kết HKL Store
               </div>
               {[
-                { icon: '🚚', label: 'Giao hàng miễn phí', sub: 'Toàn quốc từ 500K' },
-                { icon: '✅', label: '100% chính hãng', sub: 'Bảo hành nhà sản xuất' },
-                { icon: '🔄', label: 'Đổi trả 7 ngày', sub: 'Không cần lý do' },
+                { 
+                  icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>, 
+                  label: 'Giao hàng miễn phí', sub: 'Toàn quốc từ 500K', 
+                  color: '#3b82f6' 
+                },
+                { 
+                  icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>, 
+                  label: '100% chính hãng', sub: 'Bảo hành nhà sản xuất', 
+                  color: '#10b981' 
+                },
+                { 
+                  icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v6h6"></path><path d="M21 12A9 9 0 0 0 6 5.3L3 8"></path><path d="M21 22v-6h-6"></path><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"></path></svg>, 
+                  label: 'Đổi trả 7 ngày', sub: 'Không cần lý do', 
+                  color: '#8b5cf6' 
+                },
               ].map((item) => (
-                <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div style={{
-                    width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-                    background: 'linear-gradient(135deg, #f59e0b22, #f9731622)',
-                    border: '1px solid #f59e0b33',
+                    width: 38, height: 38, borderRadius: 12, flexShrink: 0,
+                    background: `${item.color}15`,
+                    border: `1px solid ${item.color}30`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 16,
+                    color: item.color,
                   }}>{item.icon}</div>
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>{item.label}</div>
-                    <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 1 }}>{item.sub}</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', lineHeight: 1.2 }}>{item.label}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>{item.sub}</div>
                   </div>
                 </div>
               ))}
@@ -1584,6 +1615,7 @@ export default function Home() {
           @media (max-width: 640px) {
             .banner-section-row { flex-direction: column; }
             .banner-section-left { width: 100% !important; flex: none !important; }
+            .banner-section-right { width: 100% !important; flex: none !important; }
             .category-bar { display: none; }
           }
           @media (max-width: 400px) {
@@ -1597,7 +1629,12 @@ export default function Home() {
 
       {/* Hot products + 2 vertical banners */}
       <section className="container" style={{ padding: '0 20px 32px' }}>
-        <SectionHeader title="🔥 Sản phẩm nổi bật" action="Xem tất cả" onAction={() => navigate('/category')} />
+        <SectionHeader title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 2px 6px rgba(249,115,22,0.4))' }}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+            Sản phẩm nổi bật
+          </span>
+        } action="Xem tất cả" onAction={() => navigate('/category')} />
         <style>{`
           .hot-layout { display:grid; grid-template-columns:1fr 148px; gap:14px; align-items:start; }
           .hot-banners { display:flex; flex-direction:column; gap:12px; position:sticky; top:100px; }
@@ -1871,7 +1908,12 @@ export default function Home() {
 
       {/* New products */}
       <section className="container" style={{ padding: '0 20px 32px' }}>
-        <SectionHeader title="✨ Sản phẩm mới" action="Xem tất cả" onAction={() => navigate('/category?sort=newest')} />
+        <SectionHeader title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 2px 6px rgba(245,158,11,0.4))' }}><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            Sản phẩm mới
+          </span>
+        } action="Xem tất cả" onAction={() => navigate('/category?sort=newest')} />
         <div className="grid-products stagger">
           {newProducts.map((p, i) => <ProductCard key={p.id} product={p} animDelay={i * 0.05} />)}
         </div>
@@ -1880,21 +1922,26 @@ export default function Home() {
       {/* Brands */}
       {brandsList.length > 0 && (
         <section className="container" style={{ padding: '0 20px 32px' }}>
-          <SectionHeader title="🏢 Thương hiệu nổi bật" />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10 }}>
+          <SectionHeader title={
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 2px 6px rgba(59,130,246,0.4))' }}><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path><path d="M12 10h.01"></path><path d="M12 14h.01"></path><path d="M16 10h.01"></path><path d="M16 14h.01"></path><path d="M8 10h.01"></path><path d="M8 14h.01"></path></svg>
+              Thương hiệu nổi bật
+            </span>
+          } />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 8 }}>
             {brandsList.map((b, i) => (
               <button key={b.id} onClick={() => navigate(`/category/${b.id}`)}
               style={{
                 background: 'var(--card)', border: '1.5px solid var(--border)',
-                borderRadius: 16, padding: '16px 12px', cursor: 'pointer',
-                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+                borderRadius: 14, padding: '12px 8px', cursor: 'pointer',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
                 transition: 'all 0.25s',
                 animation: `slideUp 0.4s ease ${i * 0.04}s both`,
               }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--primary)'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 24px rgba(0,0,0,0.1)'; }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--primary)'; (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-3px)'; (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 6px 18px rgba(0,0,0,0.1)'; }}
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)'; (e.currentTarget as HTMLButtonElement).style.transform = 'none'; (e.currentTarget as HTMLButtonElement).style.boxShadow = 'none'; }}>
-              <BrandIcon brand={(b.name || '').toLowerCase()} size={28} />
-              <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--text)', letterSpacing: 0.3 }}>{b.name}</span>
+              <BrandIcon brand={(b.name || '').toLowerCase()} size={24} />
+              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', letterSpacing: 0.2 }}>{b.name}</span>
             </button>
           ))}
         </div>
@@ -1911,7 +1958,10 @@ export default function Home() {
         }}>
           <div style={{ position: 'absolute', top: -30, right: -30, width: 150, height: 150, borderRadius: '50%', background: 'rgba(220,38,38,0.06)' }} />
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 6 }}>✨ Tại sao chọn HKL Store</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+              Tại sao chọn HKL Store
+            </div>
             <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.01em' }}>Đặc quyền dành riêng cho bạn</div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
