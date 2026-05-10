@@ -4,15 +4,22 @@ const db = require("../config/db");
 exports.addToCart = (req, res) => {
   const { user_id, product_id, quantity } = req.body;
 
+  if (!user_id || !product_id) {
+    return res.status(400).json({ message: "Thiếu user_id hoặc product_id" });
+  }
+
   // kiểm tra tồn kho
   db.query(
     "SELECT stock FROM product WHERE id=?",
     [product_id],
     (err, product) => {
-      if (err) return res.status(500).json(err);
+      if (err) {
+        console.error("Lỗi DB (product):", err);
+        return res.status(500).json({ message: "Lỗi database khi check sản phẩm", error: err.message });
+      }
 
-      if (product.length === 0)
-        return res.status(404).json({ message: "Không có sản phẩm" });
+      if (!product || product.length === 0)
+        return res.status(404).json({ message: "Không tìm thấy sản phẩm trong bảng 'product'" });
 
       if (product[0].stock < quantity)
         return res.status(400).json({ message: "Không đủ hàng" });
@@ -22,17 +29,31 @@ exports.addToCart = (req, res) => {
         "SELECT * FROM cart WHERE user_id=? AND product_id=?",
         [user_id, product_id],
         (err, result) => {
-          if (result.length > 0) {
+          if (err) {
+            console.error("Lỗi DB (cart):", err);
+            return res.status(500).json({ message: "Lỗi database khi check giỏ hàng", error: err.message });
+          }
+
+          if (result && result.length > 0) {
             db.query(
               "UPDATE cart SET quantity = quantity + ? WHERE id=?",
               [quantity, result[0].id],
-              () => res.json({ message: "Đã cập nhật giỏ hàng" })
+              (err2) => {
+                if (err2) return res.status(500).json(err2);
+                res.json({ message: "Đã cập nhật số lượng trong giỏ hàng" });
+              }
             );
           } else {
             db.query(
               "INSERT INTO cart(user_id, product_id, quantity) VALUES (?,?,?)",
               [user_id, product_id, quantity],
-              () => res.json({ message: "Đã thêm vào giỏ" })
+              (err2) => {
+                if (err2) {
+                  console.error("Lỗi INSERT cart:", err2);
+                  return res.status(500).json({ message: "Không thể thêm vào giỏ hàng", error: err2.message });
+                }
+                res.json({ message: "Đã thêm vào giỏ hàng thành công" });
+              }
             );
           }
         }

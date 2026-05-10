@@ -6,7 +6,10 @@ exports.getUsers = (req, res) => {
     `SELECT id, name, email, phone, role, status, rank, points, join_date, avatar, created_at
      FROM users ORDER BY created_at DESC`,
     (err, rows) => {
-      if (err) return res.status(500).json({ message: "Lỗi server" });
+      if (err) {
+        console.error("Database Error in getUsers:", err);
+        return res.status(500).json({ message: "Lỗi database: " + err.message });
+      }
       res.json(rows);
     }
   );
